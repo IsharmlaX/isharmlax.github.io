@@ -2535,10 +2535,12 @@ c = \alpha c_{1} + (1-\alpha)c_{2}
 </ul>
 <p>图像像素的 <span class="arithmatex">\(\alpha\)</span> 值可以单独用一张灰度图存储，被称为 <strong>Alpha Mask</strong> 或 <strong>Transparency Mask</strong> ，或作为 RGB 的第四个维度，被称为 <strong>Alpha Channel</strong> 。</p>
 <h2 id="4-ray-tracing">4 Ray Tracing<a class="headerlink" href="#4-ray-tracing" title="Permanent link">&para;</a></h2>
-<p><strong>渲染(Rendering)</strong> 输入一组三维物体，输出一组二维像素。<br />
-- Object-order Rendering : 依次考虑各个物体，计算对每个像素的贡献<br />
-- Image-order Rendering : 依次考虑每个像素，计算各个物体对其贡献<br />
-后者更加常见也更加灵活。</p>
+<p><strong>渲染(Rendering)</strong> 输入一组三维物体，输出一组二维像素。</p>
+<ul>
+<li>Object-order Rendering : 依次考虑各个物体，计算对每个像素的贡献</li>
+<li>Image-order Rendering : 依次考虑每个像素，计算各个物体对其贡献<br />
+后者更加常见也更加灵活。</li>
+</ul>
 <p><strong>光线追踪(Ray Tracing)</strong> 是一种 Image-order Rendering 算法。</p>
 <h3 id="41-the-basic-ray-tracing-algorithm">4.1 The Basic Ray-Tracing Algorithm<a class="headerlink" href="#41-the-basic-ray-tracing-algorithm" title="Permanent link">&para;</a></h3>
 <p>当视角和场景确定后，决定某个像素的光线就被确定了。从视点（相机）出发，向像素点引一条射线，这就是决定该像素的光线，称为该像素的 <strong>视线(Viewing Ray)</strong> 。与这条视线相交的所有物体，就是对该像素有贡献的物体。</p>
@@ -2826,11 +2828,12 @@ L = k_{a}I_{a} + \sum_{i=1}^N [k_{d}I_{i}\max(0,\mathbf{n}\cdot \mathbf{l}_{i})+
 <a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>            <span class="c1"># 未被遮蔽</span>
 <a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>            <span class="n">h</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">(</span><span class="n">normalize</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">+</span> <span class="n">normalize</span><span class="p">(</span><span class="o">-</span><span class="n">r</span><span class="o">.</span><span class="n">d</span><span class="p">))</span>  <span class="c1"># 半程向量</span>
 <a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>            <span class="n">c</span> <span class="o">=</span> <span class="n">c</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>                <span class="o">+</span> <span class="n">rec</span><span class="o">.</span><span class="n">kd</span> <span class="o">*</span> <span class="n">scene</span><span class="o">.</span><span class="n">I</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">rec</span><span class="o">.</span><span class="n">n</span> <span class="o">@</span> <span class="n">l</span><span class="p">)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>                <span class="o">+</span> <span class="n">rec</span><span class="o">.</span><span class="n">ks</span> <span class="o">*</span> <span class="n">scene</span><span class="o">.</span><span class="n">I</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">n</span> <span class="o">@</span> <span class="n">h</span><span class="p">)</span><span class="o">^</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>        <span class="k">return</span> <span class="n">c</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>        <span class="k">return</span> <span class="n">background</span><span class="o">-</span><span class="n">color</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>                <span class="o">+</span> <span class="n">rec</span><span class="o">.</span><span class="n">kd</span> <span class="o">*</span> <span class="n">scene</span><span class="o">.</span><span class="n">I</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">rec</span><span class="o">.</span><span class="n">n</span> <span class="o">@</span> <span class="n">l</span><span class="p">)</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                <span class="o">+</span> <span class="n">rec</span><span class="o">.</span><span class="n">ks</span> <span class="o">*</span> <span class="n">scene</span><span class="o">.</span><span class="n">I</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">n</span> <span class="o">@</span> <span class="n">h</span><span class="p">)</span><span class="o">^</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>        <span class="k">return</span> <span class="n">c</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>        <span class="k">return</span> <span class="n">background</span><span class="o">-</span><span class="n">color</span>
 </code></pre></div></p>
 <ul>
 <li><code>scene</code> 指整个场景，<code>scene.hit(r)</code> 会遍历场景中的所有物体，并返回第一个碰撞点</li>
