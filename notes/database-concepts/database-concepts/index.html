@@ -1006,27 +1006,21 @@
 <h2 id="2">2 数据视图<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <p>数据库系统的主要目的是给上层提供数据的抽象视图，隐藏数据存储和维护的细节。</p>
 <ul>
-<li>
-<p>数据模型：描述数据、数据联系、数据语义、一致性约束的概念工具</p>
-<ul>
+<li>数据模型：描述数据、数据联系、数据语义、一致性约束的概念工具<ul>
 <li>关系模型（Relation Model）：每个表包含特定类型的记录，同种记录需要有相同的属性集</li>
 <li>实体-联系模型（Entity-relationship Model）</li>
 <li>半结构化模型（Semi-structured Model）：允许相同类型的记录有不同的属性集。例如Json、XML</li>
 <li>基于对象的数据模型（Object-based Model）</li>
 </ul>
 </li>
-<li>
-<p>数据抽象</p>
-<ul>
+<li>数据抽象<ul>
 <li>物理层（Physical Level）：描述数据物理上的存储方式、数据结构，由DBMS负责。</li>
 <li>逻辑层（Logical Level）：描述数据的类型、联系、一致性约束，由开发者负责。</li>
 <li>视图层（View Level）：用户所看到的数据视图</li>
 <li>物理数据独立性（Physical Data Independence）：物理层的改变不影响逻辑层</li>
 </ul>
 </li>
-<li>
-<p>实例与模式</p>
-<ul>
+<li>实例与模式<ul>
 <li>实例（Instance）：特定时刻拥有特定数据的数据库</li>
 <li>模式（Schema）：数据库的总体设计（数据类型、联系、一致性约束等）</li>
 </ul>
@@ -1059,8 +1053,10 @@
 <p>DML 可以分为过程式和声明式</p>
 <ul>
 <li>过程式（Procedural DML）：用户表达获取什么数据和如何获取数据</li>
-<li>声明式（Declarative DML）：用户表达获取什么数据，不必指明如何获取<br />
-    SQL 是声明式的语言</li>
+<li>
+<p>声明式（Declarative DML）：用户表达获取什么数据，不必指明如何获取</p>
+<p>SQL 是声明式的语言</p>
+</li>
 </ul>
 <h3 id="33">3.3 从应用程序访问数据库<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
 <p>SQL 本身不是完备的，且不足以与外界交互。因此通常会与高级程序设计语言，如CPP、Java，结合使用。</p>
@@ -1164,27 +1160,21 @@
 </ul>
 </li>
 <li>赋值 Assign</li>
-<li>
-<p>除法 Division：从第一个关系中筛选属性在第二个关系中</p>
-<ul>
+<li>除法 Division：从第一个关系中筛选属性在第二个关系中<ul>
 <li>可以通过基本运算构造。先笛卡尔积构造，再做差，投影再做差。</li>
 </ul>
 </li>
-<li>
-<p>广义投影 Generalized Projection：在投影中使用表达式</p>
-</li>
-<li>
-<p>聚合函数 Aggregate Function</p>
-<ul>
-<li>前面是分组属性，后面是聚合函数<br />
-$$<br />
-<em avg_colB_="avg(colB)">{colA}\mathcal{G}</em>(Table)<br />
-$$</li>
+<li>广义投影 Generalized Projection：在投影中使用表达式</li>
+<li>聚合函数 Aggregate Function<ul>
+<li>前面是分组属性，后面是聚合函数</li>
 </ul>
 </li>
-<li>
-<p>操作运算</p>
+</ul>
+<div class="arithmatex">\[
+_{colA}\mathcal{G}_{avg(colB)}(Table)
+\]</div>
 <ul>
+<li>操作运算<ul>
 <li>Insert</li>
 <li>Delete</li>
 <li>Update</li>
@@ -1426,11 +1416,16 @@ DDL 用于定义关系模式等信息</p>
 <li><code>unique</code> 接受一个关系作为输入，并输出一个布尔值</li>
 <li>空集会返回 true<br />
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">-- 检测2009年最多开设一次的课程</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">select</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="n">course_id</span><span class="w"></span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">from</span><span class="w"> </span><span class="n">course</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">T</span><span class="w"></span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">where</span><span class="w"> </span><span class="k">unique</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="n">course_id</span><span class="w">                         </span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">              </span><span class="k">from</span><span class="w"> </span><span class="n">section</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">R</span><span class="w">                         </span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">              </span><span class="k">where</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="n">course_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="n">course_id</span><span class="w">                                       </span><span class="k">and</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="k">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2009</span><span class="p">)</span><span class="w"> </span><span class="p">;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">select</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="n">course_id</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">from</span><span class="w"> </span><span class="n">course</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">T</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="k">where</span><span class="w"> </span><span class="k">unique</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="n">course_id</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">              </span><span class="k">from</span><span class="w"> </span><span class="n">section</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">R</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">              </span><span class="k">where</span><span class="w"> </span><span class="n">T</span><span class="p">.</span><span class="n">course_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="n">course_id</span><span class="w"> </span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">                                      </span><span class="k">and</span><span class="w"> </span><span class="n">R</span><span class="p">.</span><span class="k">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2009</span><span class="p">)</span><span class="w"> </span><span class="p">;</span>
 </code></pre></div></li>
 </ul>
 <h4 id="254">2.5.4 量词<a class="headerlink" href="#254" title="Permanent link">&para;</a></h4>
@@ -1443,7 +1438,9 @@ DDL 用于定义关系模式等信息</p>
 <p>可以使用 <code>with</code> 创建中间量，为一个查询的结果命名。</p>
 <h3 id="27">2.7 作业题<a class="headerlink" href="#27" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Find the names of all students who is a member of all clubs supervised by JL SUN.<ul>
+<li>
+<p>Find the names of all students who is a member of all clubs supervised by JL SUN.</p>
+<ul>
 <li>本质是 Member 除以 所有 JL SUN 的 Clubs</li>
 <li>关系除法使用双重否定</li>
 <li>值得思考<br />
@@ -1950,12 +1947,16 @@ SQLJ 是嵌入式的，需要预编译，允许编译时错误检查<br />
 <a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="w">    </span><span class="p">)</span>
 </code></pre></div></p>
 <h3 id="22-sql-procedures">2.2 SQL Procedures<a class="headerlink" href="#22-sql-procedures" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">create</span><span class="w"> </span><span class="k">procedure</span><span class="w"> </span><span class="n">dept_count_proc</span><span class="w"> </span><span class="p">(</span><span class="k">in</span><span class="w"> </span><span class="n">dept_name</span><span class="w"> </span><span class="nb">varchar</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span><span class="w">  </span><span class="k">out</span><span class="w"> </span><span class="n">d_count</span><span class="w"> </span><span class="nb">integer</span><span class="p">)</span><span class="w"></span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">    </span><span class="k">begin</span><span class="w"> </span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">      </span><span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">d_count</span><span class="w"> </span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">      </span><span class="k">from</span><span class="w"> </span><span class="n">instructor</span><span class="w"> </span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="w">      </span><span class="k">where</span><span class="w"> </span><span class="n">instructor</span><span class="p">.</span><span class="n">dept_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dept_count_proc</span><span class="p">.</span><span class="n">dept_name</span><span class="w"> </span>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="w">      </span><span class="k">end</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">create</span><span class="w"> </span><span class="k">procedure</span><span class="w"> </span><span class="n">dept_count_proc</span><span class="w"> </span><span class="p">(</span><span class="k">in</span><span class="w"> </span><span class="n">dept_name</span><span class="w"> </span><span class="nb">varchar</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span><span class="w"> </span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="n">d_count</span><span class="w"> </span><span class="nb">integer</span><span class="p">)</span>
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">    </span><span class="k">begin</span><span class="w"> </span>
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="w">      </span><span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">d_count</span>
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="w">      </span><span class="k">from</span><span class="w"> </span><span class="n">instructor</span>
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a><span class="w">      </span><span class="k">where</span><span class="w"> </span><span class="n">instructor</span><span class="p">.</span><span class="n">dept_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dept_count_proc</span><span class="p">.</span><span class="n">dept_name</span><span class="w"> </span>
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="w">      </span><span class="k">end</span>
 </code></pre></div>
 <p>循环<br />
 <div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="k">declare</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="nb">integer</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -1976,9 +1977,7 @@ SQLJ 是嵌入式的，需要预编译，允许编译时错误检查<br />
 <p>触发器是在数据库执行某些修改时自动触发的语句。</p>
 <ul>
 <li>触发器定义在表上面</li>
-<li>
-<p>ECA rule</p>
-<ul>
+<li>ECA rule<ul>
 <li>Event：发生的事件。例如插入、删除</li>
 <li>Condition：条件。</li>
 <li>Action：行为。满足条件时触发</li>
@@ -2038,14 +2037,23 @@ SQLJ 是嵌入式的，需要预编译，允许编译时错误检查<br />
 </ul>
 <h2 id="5-recursive-queries">5 Recursive Queries<a class="headerlink" href="#5-recursive-queries" title="Permanent link">&para;</a></h2>
 <p>递归查询<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="k">with</span><span class="w"> </span><span class="k">recursive</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">(</span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq_id</span><span class="w"> </span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="k">from</span><span class="w"> </span><span class="n">prereq</span><span class="w"> </span>
-<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="k">union</span><span class="w"> </span>
-<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="k">select</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">.</span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq</span><span class="p">.</span><span class="n">prereq_id</span><span class="w"> </span>
-<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="k">from</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">,</span><span class="w"> </span><span class="n">prereq</span><span class="w"> </span>
-<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="k">where</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">.</span><span class="n">prereq_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prereq</span><span class="p">.</span><span class="n">course_id</span><span class="w"> </span><span class="p">)</span><span class="w"></span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="k">with</span><span class="w"> </span><span class="k">recursive</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">(</span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq_id</span>
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="k">from</span><span class="w"> </span><span class="n">prereq</span>
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="k">union</span>
 <a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a>
-<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="k">select</span><span class="w"> </span><span class="err">∗</span><span class="w"></span><span class="k">from</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">;</span>
+<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="k">select</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">.</span><span class="n">course_id</span><span class="p">,</span><span class="w"> </span><span class="n">prereq</span><span class="p">.</span><span class="n">prereq_id</span>
+<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>
+<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a><span class="k">from</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">,</span><span class="w"> </span><span class="n">prereq</span>
+<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a>
+<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a><span class="k">where</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">.</span><span class="n">prereq_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prereq</span><span class="p">.</span><span class="n">course_id</span>
+<a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a><span class="w"> </span><span class="p">)</span>
+<a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a>
+<a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a>
+<a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a><span class="k">select</span><span class="w"> </span><span class="err">∗</span>
+<a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a><span class="k">from</span><span class="w"> </span><span class="n">rec_prereq</span><span class="p">;</span>
 </code></pre></div></p>
 <h1 id="entity-relationship-model">Entity-relationship Model<a class="headerlink" href="#entity-relationship-model" title="Permanent link">&para;</a></h1>
 <p>本章介绍如何从实际问题出发设计数据库模式</p>
@@ -2070,7 +2078,7 @@ SQLJ 是嵌入式的，需要预编译，允许编译时错误检查<br />
 <li><strong>不完整</strong>：不完整的设计使得某些逻辑无法建模</li>
 </ul>
 <h2 id="2-er-modeling">2 ER Modeling<a class="headerlink" href="#2-er-modeling" title="Permanent link">&para;</a></h2>
-<p>![[Pasted image 20260407133750.png]]</p>
+<p><img alt="Pasted image 20260407133750" src="../attachments/Pasted%20image%2020260407133750.png" /></p>
 <p>ER模型通过实体和联系来建模</p>
 <ul>
 <li><strong>实体(Entities)</strong> ：一个实际存在的、可以唯一区分的对象<ul>
@@ -2083,12 +2091,14 @@ SQLJ 是嵌入式的，需要预编译，允许编译时错误检查<br />
 </ul>
 </li>
 <li><strong>联系(Relationship)</strong> ：实体间存在的联系，用一个数学关系来表示<ul>
-<li><strong>联系集(Relationship Set)</strong> ：联系集是相同类型的联系的集合。形式化的，联系集是若干个实体集上的数学关系 <br />
-$$<br />
-R={ (e_{1},e_{2},\dots,e_{n}) |\ e_{i}\in E_{i} }<br />
-$$</li>
+<li><strong>联系集(Relationship Set)</strong> ：联系集是相同类型的联系的集合。形式化的，联系集是若干个实体集上的数学关系 </li>
 </ul>
 </li>
+</ul>
+<div class="arithmatex">\[
+R=\{ (e_{1},e_{2},\dots,e_{n}) |\ e_{i}\in E_{i} \}
+\]</div>
+<ul>
 <li><strong>参与(Participant)</strong> ：若联系 <span class="arithmatex">\(R\)</span> 定义在 <span class="arithmatex">\(E_{i}\)</span> 上，称实体集 <span class="arithmatex">\(E_{i}\)</span> 参与联系 <span class="arithmatex">\(R\)</span></li>
 <li><strong>角色(Role)</strong> ：实体集在联系中扮演的功能称为角色<ul>
 <li>角色代表了联系的现实意义</li>
@@ -2169,9 +2179,9 @@ $$</li>
 <li>即限制左侧元组参与上限为一</li>
 </ul>
 </li>
-<li>Many to Many ：左侧元组可以联系右侧任意个，右侧元组可以联系左侧任意个<br />
-应当注意这里 1:n 关系中，1 侧是不受限制的那一方，n 侧是受限制的那一方。</li>
+<li>Many to Many ：左侧元组可以联系右侧任意个，右侧元组可以联系左侧任意个</li>
 </ul>
+<p>应当注意这里 1:n 关系中，1 侧是不受限制的那一方，n 侧是受限制的那一方。</p>
 <p><strong>下限约束</strong><br />
 考虑参与联系的元组下限，可以区分出以下两种情况：</p>
 <ul>
@@ -2216,7 +2226,7 @@ $$</li>
 </ul>
 <p><strong>绘制 ER 图</strong><br />
 弱实体集的框与强实体集并无不同。我们使用虚下划线来指示弱实体的分辨符，使用双线棱形框表示标识性关系。<br />
-![[Pasted image 20260407144749.png]]</p>
+<img alt="Pasted image 20260407144749" src="../attachments/Pasted%20image%2020260407144749.png" /></p>
 <h2 id="6-reduction-to-relational-schemas">6 Reduction to Relational Schemas<a class="headerlink" href="#6-reduction-to-relational-schemas" title="Permanent link">&para;</a></h2>
 <p>在概念设计中得到 ER 模型后，需要转化为逻辑设计中的关系模式。</p>
 <h3 id="61-representing-relationship-sets">6.1 Representing Relationship Sets<a class="headerlink" href="#61-representing-relationship-sets" title="Permanent link">&para;</a></h3>
@@ -2250,37 +2260,31 @@ $$</li>
 </ul>
 <h2 id="7-disign-issues">7 Disign Issues<a class="headerlink" href="#7-disign-issues" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>尽量避免实体集中冗余的属性，若一个实体中的属性是关联的另一个实体的，则该属性是冗余的<br />
-![[Pasted image 20260407153324.png]]</p>
-</li>
-<li>
-<p>联系的描述性属性通常被转化为关联的实体的属性</p>
-</li>
-<li>
-<p>多元关系通常被转化为二元关系<br />
-![[Pasted image 20260407153208.png]]</p>
-</li>
-<li>
-<p>ER Design Desicions</p>
+<li>尽量避免实体集中冗余的属性，若一个实体中的属性是关联的另一个实体的，则该属性是冗余的</li>
+</ol>
+<p><img alt="Pasted image 20260407153324" src="../attachments/Pasted%20image%2020260407153324.png" /></p>
+<ol>
+<li>联系的描述性属性通常被转化为关联的实体的属性</li>
+<li>多元关系通常被转化为二元关系</li>
+</ol>
+<p><img alt="Pasted image 20260407153208" src="../attachments/Pasted%20image%2020260407153208.png" /></p>
 <ul>
+<li>ER Design Desicions<ul>
 <li>使用关系集还是实体集来表示对象</li>
 <li>使用二元关系还是三元关系</li>
 <li>使用强实体还是弱实体</li>
 </ul>
 </li>
-</ol>
+</ul>
 <h2 id="8-extended-er-features">8 Extended ER Features<a class="headerlink" href="#8-extended-er-features" title="Permanent link">&para;</a></h2>
 <p>ER 图可以表示类的派生与泛化</p>
 <ul>
 <li>Specialization：父类派生子类</li>
-<li>
-<p>Generalization：子类泛化父类<br />
-![[Pasted image 20260407153746.png]]</p>
-</li>
-<li>
-<p>派生交</p>
+<li>Generalization：子类泛化父类</li>
+</ul>
+<p><img alt="Pasted image 20260407153746" src="../attachments/Pasted%20image%2020260407153746.png" /></p>
 <ul>
+<li>派生交<ul>
 <li>Disjoint：父类的实体只能属于一个子类</li>
 <li>Overlapping：父类的实体可以同时属于多个子类</li>
 </ul>
@@ -2299,16 +2303,16 @@ $$</li>
 <p>可以将一张表的属性拆分为两部分：<span class="arithmatex">\(R=R_{1}\cup R_{2}\)</span>，然后用两张表 <span class="arithmatex">\(r(R_{1}),r(R_{2})\)</span> 来替代原来的表 <span class="arithmatex">\(r(R)\)</span>。</p>
 <p><strong>无损分解 Lossless-join Decomposition</strong><br />
 关系的拆分可能导致信息的损失，例如下面的拆分：<br />
-![[Pasted image 20260414133829.png]]<br />
-无损的关系拆分可以表述为：<br />
-$$<br />
-\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) = r<br />
-$$<br />
-对应的，有损拆分是：<br />
-$$<br />
-\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) \subset r<br />
-$$<br />
-无损拆分要求：拆分后两个关系的公共属性集必须是其中一个关系的超键，且是另一个关系的外键</p>
+<img alt="Pasted image 20260414133829" src="../attachments/Pasted%20image%2020260414133829.png" /><br />
+无损的关系拆分可以表述为：</p>
+<div class="arithmatex">\[
+\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) = r
+\]</div>
+<p>对应的，有损拆分是：</p>
+<div class="arithmatex">\[
+\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) \subset r
+\]</div>
+<p>无损拆分要求：拆分后两个关系的公共属性集必须是其中一个关系的超键，且是另一个关系的外键</p>
 <h3 id="12">1.2 规范化理论<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
 <p>规范化（Normalization）的目的是生成一组关系模式，允许我们存储数据同时避免不要的冗余。规范化的流程可以概括如下：</p>
 <ol>
@@ -2334,12 +2338,12 @@ $<span class="arithmatex">\(t_{1}[\alpha]=t_{2}[\alpha] \implies t_{1}[\beta] =t
 <p>一些显而易见的函数依赖被称为 <strong>平凡函数依赖</strong> </p>
 <ul>
 <li><span class="arithmatex">\(\beta \subset\alpha\)</span> 时 <span class="arithmatex">\(\alpha\to\beta\)</span></li>
-<li><span class="arithmatex">\(\alpha \to \alpha\)</span><br />
-这二者可以统一为一条：<br />
-$$<br />
-\beta \subseteq \alpha \implies \alpha\to\beta<br />
-$$</li>
+<li><span class="arithmatex">\(\alpha \to \alpha\)</span></li>
 </ul>
+<p>这二者可以统一为一条：</p>
+<div class="arithmatex">\[
+\beta \subseteq \alpha \implies \alpha\to\beta
+\]</div>
 <h3 id="23">2.3 码与函数依赖<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
 <p><strong>超码</strong> 可以用函数依赖表述为：</p>
 <blockquote>
@@ -2441,9 +2445,9 @@ $$</li>
 <p>这里值得注意：</p>
 <ul>
 <li>从一条依赖的左边删除属性，会得到不弱于原来依赖的依赖</li>
-<li>从一条依赖的右边删除属性，会得到不强于原来依赖的依赖<br />
-因此上述逻辑蕴含若取逆，则总是成立的。</li>
+<li>从一条依赖的右边删除属性，会得到不强于原来依赖的依赖</li>
 </ul>
+<p>因此上述逻辑蕴含若取逆，则总是成立的。</p>
 <p>我们可以通过属性集闭包的方式来检验一个属性是否是无关的：</p>
 <ul>
 <li>对于 <span class="arithmatex">\(A\in\alpha\)</span>，删除 <span class="arithmatex">\(A\)</span> 后，令 <span class="arithmatex">\(\gamma=\alpha-\{ A \}\)</span> ，若 <span class="arithmatex">\(\beta \subseteq\gamma^+\)</span> ，则 <span class="arithmatex">\(A\)</span> 是无关的</li>
@@ -2561,9 +2565,9 @@ $$</li>
 <p><span class="arithmatex">\(R\)</span> 不属于 BCNF 说明存在 <span class="arithmatex">\(\alpha\to\beta\)</span> 使得 <span class="arithmatex">\(\alpha\)</span> 不是超码，进行分解</p>
 <ul>
 <li><span class="arithmatex">\(R_{1}=\alpha \cup\beta\)</span></li>
-<li><span class="arithmatex">\(R_{2}=R-(\beta-\alpha)\)</span><br />
-即删除依赖项，然后为该依赖涉及的属性单独建立关系。这一分解产生的模式不一定属于 BCNF，我们需要迭代地进行分解直到所有模式属于 BCNF。</li>
+<li><span class="arithmatex">\(R_{2}=R-(\beta-\alpha)\)</span></li>
 </ul>
+<p>即删除依赖项，然后为该依赖涉及的属性单独建立关系。这一分解产生的模式不一定属于 BCNF，我们需要迭代地进行分解直到所有模式属于 BCNF。</p>
 <p>值得注意的是，<span class="arithmatex">\(\alpha\gamma\to\beta\gamma\)</span> 与 <span class="arithmatex">\(\alpha\gamma\to\beta\)</span> 是等价的，可以删除右边的无关属性。因此我们总是可以假设 <span class="arithmatex">\(\alpha\cap\beta=\emptyset\)</span>。</p>
 <h4 id="413-bcnf">4.1.3 BCNF 与 保持依赖<a class="headerlink" href="#413-bcnf" title="Permanent link">&para;</a></h4>
 <p>BCNF 有时无法满足依赖保持。考虑如下模式：<br />
@@ -2599,7 +2603,7 @@ $$</li>
 <li><strong>易失存储(Volatile Storage)</strong> ： 断电丢失</li>
 <li><strong>非易失存储(Non-volatile Storage)</strong> ：断电不丢失</li>
 </ul>
-<p>![[Pasted image 20260428142348.png]]</p>
+<p><img alt="Pasted image 20260428142348" src="../attachments/Pasted%20image%2020260428142348.png" /></p>
 <ul>
 <li>一级存储 / 主存储器(Primary Storage)<ul>
 <li><strong>高速缓存 Cache</strong><ul>
@@ -2628,16 +2632,12 @@ $$</li>
 </li>
 </ul>
 </li>
-<li>
-<p>三级存储(Tertiary Storage) / 离线存储器(Offline Storage) </p>
-<ul>
+<li>三级存储(Tertiary Storage) / 离线存储器(Offline Storage) <ul>
 <li><strong>光学存储器(Optical Storage)</strong></li>
 <li><strong>磁带存储器(Tape Storage)</strong></li>
 </ul>
 </li>
-<li>
-<p>一级存储都是掉电存储</p>
-</li>
+<li>一级存储都是掉电存储</li>
 <li>二级存储都是持久存储</li>
 <li>三级存储不常见</li>
 <li>这里的在线指操作系统可以直接访问，不是联网</li>
@@ -2656,9 +2656,7 @@ $$</li>
 <li>磁道是以磁盘圆心为圆心的同心圆</li>
 </ul>
 </li>
-<li>
-<p><strong>扇区(Sectors)</strong> ：磁道被划分为扇区</p>
-<ul>
+<li><strong>扇区(Sectors)</strong> ：磁道被划分为扇区<ul>
 <li>扇区是磁盘的最小读写单位<ul>
 <li>注意区分：扇区是磁盘的读写单位，块/页是磁盘和主存间的传输单位</li>
 </ul>
@@ -2671,9 +2669,7 @@ $$</li>
 </li>
 </ul>
 </li>
-<li>
-<p><strong>读写头(Read-write Head)</strong> ：读写头用于读写磁盘上的数据</p>
-<ul>
+<li><strong>读写头(Read-write Head)</strong> ：读写头用于读写磁盘上的数据<ul>
 <li>读写头在磁盘表面旋转，通过反转磁性材料来写入数据</li>
 <li>读写扇区：<ol>
 <li>移动磁盘臂使读写头移到目标磁道</li>
@@ -2816,7 +2812,7 @@ $$</li>
 第一个问题的解决办法是在块的空闲区域不足以容纳一条记录时，将记录放到下一个块中，空置剩余区域。</p>
 <p><strong>删除记录</strong><br />
 我们可以用链表记录所有被删除的槽。具体的，在文件头(file header)存储第一条被删除的记录，用第一条被删除的记录存储第二条被删除记录的位置，以此类推形成链表，称为自由链表(free list)。当进行插入时，首先检查自由链表，若没有被删除记录，则插入文件末尾。<br />
-![[Pasted image 20260623102206.png]]</p>
+<img alt="Pasted image 20260623102206" src="../attachments/Pasted%20image%2020260623102206.png" /></p>
 <h3 id="12-variable-length-records">1.2 Variable-length Records<a class="headerlink" href="#12-variable-length-records" title="Permanent link">&para;</a></h3>
 <p>变长记录存储需要解决两个问题：</p>
 <ol>
@@ -2826,11 +2822,11 @@ $$</li>
 <p>首先解决第二个问题，一条记录如何存储。<br />
 我们使用 <code>(offset, length)</code> 的位置信息替换真实数据，这一位置信息将指向变长字段的真实存储位置，且位置信息本身是固定大小的，通常为4Bytes。真实的变长字段数据通常被存储在记录尾部。<br />
 此外，通常采用 <strong>空位图(null bitmap)</strong> 记录哪些字段为空值，空位图可以被放在定长部分尾部。<br />
-![[Pasted image 20260505161909.png]]</p>
+<img alt="Pasted image 20260505161909" src="../attachments/Pasted%20image%2020260505161909.png" /></p>
 <p>接下来解决第一个问题，一个页中如何存储多条记录。<br />
 我们使用 <strong>分槽的页结构(slotted-page structure)</strong> 。<br />
 一个 page 可以依次分为头部、自由空间、记录数组三个部分。头部存储元信息，记录从页尾向前插入，形成尾部的记录表，中间未被填充的部分则是自由空间。<br />
-![[Pasted image 20260505162501.png]]</p>
+<img alt="Pasted image 20260505162501" src="../attachments/Pasted%20image%2020260505162501.png" /></p>
 <p>页头部（Page Header）存储以下元信息：</p>
 <ol>
 <li>记录的数量。<em>通常 4B</em> 。</li>
@@ -2945,9 +2941,9 @@ $$</li>
 当内存中的块正在被上层应用使用时，不应当被驱逐，这种状态称为钉住。</p>
 <ul>
 <li>在进程使用内存中的块前，pin 该块</li>
-<li>当进程结束使用后，unpin 该块<br />
-在并发中，应当维护 pin count 记录 pin 该块的进程数量。</li>
+<li>当进程结束使用后，unpin 该块</li>
 </ul>
+<p>在并发中，应当维护 pin count 记录 pin 该块的进程数量。</p>
 <p><strong>闩锁(Latch)</strong><br />
 闩锁用于保证数据的并发安全。</p>
 <ul>
@@ -2960,16 +2956,18 @@ $$</li>
 <li><strong>独占锁/排他锁/写锁(Exclusive Latch)</strong><ul>
 <li>写锁允许读、写</li>
 <li>只允许一个进程持有写锁</li>
-<li>写锁被持有时，不允许获取读锁、写锁<br />
-当进程希望访问一个块时，按如下顺序执行：</li>
+<li>写锁被持有时，不允许获取读锁、写锁</li>
 </ul>
 </li>
+</ul>
+<p>当进程希望访问一个块时，按如下顺序执行：</p>
+<ol>
 <li>Pin</li>
 <li>获取对应锁</li>
 <li>执行操作</li>
 <li>释放对应锁</li>
 <li>Unpin</li>
-</ul>
+</ol>
 <p><strong>块写出(Write-back)</strong><br />
 同一份数据可能同时拥有缓冲区和磁盘上的两份拷贝，系统需要保证这两份拷贝的一致性。块写出指系统将驻留于缓冲区上的数据块输出到磁盘上，更新磁盘上的版本。</p>
 <ul>
@@ -3006,22 +3004,16 @@ $$</li>
 <li>索引记录是数据记录在索引中的存在形式，一条索引记录对应一条数据记录，通过只存储记录在搜索码上的值和记录指针，避免了冗余属性的存储</li>
 </ul>
 </li>
-<li>
-<p><strong>索引文件(Index File)</strong></p>
-<ul>
+<li><strong>索引文件(Index File)</strong><ul>
 <li>索引文件按一定形式组织索引记录，用于快速定位具有某一搜索码值的索引记录</li>
 </ul>
 </li>
-<li>
-<p>两种基本索引</p>
-<ul>
+<li>两种基本索引<ul>
 <li><strong>顺序索引(Ordered Index)</strong> ：索引按照搜索码顺序存储</li>
 <li><strong>散列索引(Hash Index)</strong> ：索引按照搜索码通过哈希映射到桶中</li>
 </ul>
 </li>
-<li>
-<p>索引的评估维度</p>
-<ul>
+<li>索引的评估维度<ul>
 <li>支持的查询类型<ul>
 <li>点查询(Point Query)</li>
 <li>范围查询(Range Query)</li>
@@ -3045,18 +3037,12 @@ $$</li>
 <li>其它的，物理存储顺序不按搜索码顺序的索引，则称非聚集索引或辅助索引</li>
 </ul>
 </li>
-<li>
-<p><strong>索引顺序文件(Index-sequential File)</strong></p>
-<ul>
+<li><strong>索引顺序文件(Index-sequential File)</strong><ul>
 <li>若文件建立了聚集索引，即文件按照搜索码顺序存储记录，则该文件称为索引顺序文件</li>
 </ul>
 </li>
-<li>
-<p><strong>稠密索引(Dense Index)</strong> ：若所有记录的搜索码都被包含，则称为稠密索引</p>
-</li>
-<li>
-<p><strong>稀疏索引(Sparse Index)</strong> ：部分记录的搜索码建立了索引</p>
-<ul>
+<li><strong>稠密索引(Dense Index)</strong> ：若所有记录的搜索码都被包含，则称为稠密索引</li>
+<li><strong>稀疏索引(Sparse Index)</strong> ：部分记录的搜索码建立了索引<ul>
 <li>只有聚集索引才能是稀疏的<ul>
 <li>搜索时，先定位附近的记录，再顺序遍历找到目标记录</li>
 <li>非聚集索引的顺序遍历不一定能找到目标记录</li>
@@ -3065,9 +3051,7 @@ $$</li>
 <li>通常为每个块的第一条记录建立索引</li>
 </ul>
 </li>
-<li>
-<p><strong>多级索引(Multilevel Index)</strong></p>
-<ul>
+<li><strong>多级索引(Multilevel Index)</strong><ul>
 <li>当索引本身也无法被内存容纳时，在索引上建立索引，即多级索引</li>
 </ul>
 </li>
@@ -3112,10 +3096,10 @@ $$</li>
 <li>B+树的叶子链表支持范围查询</li>
 <li>B+树的叶子也可以不存储记录指针而是直接存储记录</li>
 </ul>
-<p>设 Block Size 为 <span class="arithmatex">\(B\)</span> ，Record Size 为 <span class="arithmatex">\(R\)</span> ，Pointer SIze 是 <span class="arithmatex">\(4\)</span> Bytes<br />
-$$<br />
-fan-out= \left\lfloor  \frac{B-4}{R+4}  \right\rfloor +1<br />
-$$</p>
+<p>设 Block Size 为 <span class="arithmatex">\(B\)</span> ，Record Size 为 <span class="arithmatex">\(R\)</span> ，Pointer SIze 是 <span class="arithmatex">\(4\)</span> Bytes</p>
+<div class="arithmatex">\[
+fan-out= \left\lfloor  \frac{B-4}{R+4}  \right\rfloor +1
+\]</div>
 <p><strong>实现上的细节</strong></p>
 <ul>
 <li>通常每个节点是一个物理上的 Block</li>
@@ -3178,11 +3162,11 @@ $$</p>
 <p>LSM-Tree 通常由内存部分和磁盘部分组成。</p>
 <ul>
 <li>内存中的结构称为 <strong>in-memory tree</strong>，也可以称为 <strong>memtable</strong> 或 <strong>L0 tree</strong>。它通常是有序结构，例如平衡树、跳表等。</li>
-<li>磁盘中的结构由多个层次组成<br />
-$$<br />
-L_1, L_2, L_3, \dots<br />
-$$</li>
+<li>磁盘中的结构由多个层次组成</li>
 </ul>
+<div class="arithmatex">\[  
+L_1, L_2, L_3, \dots  
+\]</div>
 <p>每一层都是有序的树或有序文件。较低层容量较小，较高层容量较大。数据会随着不断插入和合并，从低层逐渐移动到高层。</p>
 <ul>
 <li>插入<ul>
@@ -3235,11 +3219,11 @@ LSM-Tree 的缺点主要包括：</p>
 </ul>
 </li>
 <li>Evaluation Engine<ul>
-<li>引擎执行查询计划<br />
-![[Pasted image 20260520095310.png]]</li>
+<li>引擎执行查询计划</li>
 </ul>
 </li>
 </ol>
+<p><img alt="Pasted image 20260520095310" src="../attachments/Pasted%20image%2020260520095310.png" /></p>
 <p><strong>执行原语(Evaluation Primitive)</strong><br />
 用扩展关系代数表示的运算在实现上可能有多种方法，为了让引擎执行，需要为关系代数附上具体采用的算法。这些附带具体算法的关系代数节点就被称为执行原语。不附带具体算法的节点被称为 <strong>算子</strong>。</p>
 <p><strong>查询执行计划 Query Evaluation Plan</strong><br />
@@ -3270,10 +3254,10 @@ LSM-Tree 的缺点主要包括：</p>
 <li><span class="arithmatex">\(M\)</span> ：最大可用缓冲区页数</li>
 </ul>
 <p><strong>代价估计公式</strong><br />
-传输一块的时间 <span class="arithmatex">\(t_{T}\)</span> 和寻道一次的时间 <span class="arithmatex">\(t_{S}\)</span> 是大致不变的，因此总代价可以估计为<br />
-$$<br />
-C=b\cdot t_{T}+S\cdot t_{S}<br />
-$$</p>
+传输一块的时间 <span class="arithmatex">\(t_{T}\)</span> 和寻道一次的时间 <span class="arithmatex">\(t_{S}\)</span> 是大致不变的，因此总代价可以估计为</p>
+<div class="arithmatex">\[
+C=b\cdot t_{T}+S\cdot t_{S}
+\]</div>
 <ul>
 <li>忽略了不同硬件的差异，如磁盘、SSD、闪存具有不同的 <span class="arithmatex">\(t_{T}\)</span> 和 <span class="arithmatex">\(t_{S}\)</span> </li>
 </ul>
@@ -3291,14 +3275,14 @@ $$</p>
 <p>查询算子 <span class="arithmatex">\(\sigma\)</span> 用于在关系中查找需要的元组或者遍历所有元组。查询算子可以携带一个谓词作为过滤条件 <span class="arithmatex">\(\sigma_{P(x)}\)</span>。</p>
 <h4 id="111-linear-scan">1.1.1 Linear Scan<a class="headerlink" href="#111-linear-scan" title="Permanent link">&para;</a></h4>
 <p><strong>A1 Linear Scan</strong><br />
-线性扫描依次遍历关系中的所有元组，并应用谓词。其最坏开销估计如下<br />
-$$<br />
-C_{worst}=b_{r}\cdot t_{T}+t_{S}<br />
-$$</p>
-<p>若过滤的码是超码，则可以在搜索到目标元组后停下，此时平均开销估计如下<br />
-$$<br />
-C_{avg}=\left( \frac{b_{r}}{2} \right)\cdot t_{T}+t_{S}<br />
-$$</p>
+线性扫描依次遍历关系中的所有元组，并应用谓词。其最坏开销估计如下</p>
+<div class="arithmatex">\[
+C_{worst}=b_{r}\cdot t_{T}+t_{S}
+\]</div>
+<p>若过滤的码是超码，则可以在搜索到目标元组后停下，此时平均开销估计如下</p>
+<div class="arithmatex">\[
+C_{avg}=\left( \frac{b_{r}}{2} \right)\cdot t_{T}+t_{S}
+\]</div>
 <p>线性扫描的优势在于无需考虑过滤条件、文件存储顺序、索引等其它信息，可以被用于所有关系。<br />
 另外，二分搜索往往无法成立，因为数据并不是连续存储的。</p>
 <h4 id="112-index-scan">1.1.2 Index Scan<a class="headerlink" href="#112-index-scan" title="Permanent link">&para;</a></h4>
@@ -3309,45 +3293,45 @@ $$</p>
 </ul>
 <p>我们首先考虑简单谓词，即谓词只包含一个条件表达式。</p>
 <p><strong>A2 聚集索引，超码上等值比较</strong><br />
-点查询后即可返回，每一个B+树节点都需要一次定位和一次块传输。由于叶子存储的是指针，最后还需要一次读取。<br />
-$$<br />
-C_{worst}=(h_{i}+1)\cdot(t_{T}+t_{S})<br />
-$$</p>
+点查询后即可返回，每一个B+树节点都需要一次定位和一次块传输。由于叶子存储的是指针，最后还需要一次读取。</p>
+<div class="arithmatex">\[
+C_{worst}=(h_{i}+1)\cdot(t_{T}+t_{S})
+\]</div>
 <p><strong>A3 聚集索引，非超码上等值比较</strong><br />
-点查询得到一条元组。接着还需向后遍历其它元组，直到主码不同。<br />
-$$<br />
-C_{worst}=h_{i}\cdot(t_{T}+t_{S})+t_{S}+b\cdot t_{T}<br />
-$$<br />
-这里 <span class="arithmatex">\(b\)</span> 表示具有相同超码的元组所在的块个数。</p>
+点查询得到一条元组。接着还需向后遍历其它元组，直到主码不同。</p>
+<div class="arithmatex">\[
+C_{worst}=h_{i}\cdot(t_{T}+t_{S})+t_{S}+b\cdot t_{T}
+\]</div>
+<p>这里 <span class="arithmatex">\(b\)</span> 表示具有相同超码的元组所在的块个数。</p>
 <p><strong>A4 辅助索引，超码上等值比较</strong><br />
-点查询即可，辅助索引与聚集索引没有区别，与 A2 等价。<br />
-$$<br />
-C_{worst}=(h_{i}+1)\cdot(t_{T}+t_{S})<br />
-$$</p>
+点查询即可，辅助索引与聚集索引没有区别，与 A2 等价。</p>
+<div class="arithmatex">\[
+C_{worst}=(h_{i}+1)\cdot(t_{T}+t_{S})
+\]</div>
 <p><strong>A4‘ 辅助索引，非超码上等值比较</strong><br />
-辅助索引若建立在非超码上，则叶子中会以链表的形式记录所有拥有该搜索码的元组指针，设有 <span class="arithmatex">\(n\)</span> 个。此时，在点查询之后，需要逐个读取链表中的元组。<br />
-$$<br />
-C_{worst}=(h_{i}+n)\cdot(t_{T}+t_{S})<br />
-$$<br />
-若 <span class="arithmatex">\(n\)</span> 很大，则开销会很大，甚至不如线性扫描。</p>
+辅助索引若建立在非超码上，则叶子中会以链表的形式记录所有拥有该搜索码的元组指针，设有 <span class="arithmatex">\(n\)</span> 个。此时，在点查询之后，需要逐个读取链表中的元组。</p>
+<div class="arithmatex">\[
+C_{worst}=(h_{i}+n)\cdot(t_{T}+t_{S})
+\]</div>
+<p>若 <span class="arithmatex">\(n\)</span> 很大，则开销会很大，甚至不如线性扫描。</p>
 <p><strong>A5 聚集索引，非等值比较</strong><br />
-大于或大于等于的比较可以先用点查询获得最前面的元组，然后向下遍历，与A3一致<br />
-$$<br />
-C_{worst}=h_{i}\cdot(t_{T}+t_{S})+t_{S}+b\cdot t_{T}<br />
-$$<br />
-小于或小于等于的比较直接遍历元组即可，无需使用索引<br />
-$$<br />
-C_{worst}=t_{S}+b\cdot t_{T}<br />
-$$</p>
+大于或大于等于的比较可以先用点查询获得最前面的元组，然后向下遍历，与A3一致</p>
+<div class="arithmatex">\[
+C_{worst}=h_{i}\cdot(t_{T}+t_{S})+t_{S}+b\cdot t_{T}
+\]</div>
+<p>小于或小于等于的比较直接遍历元组即可，无需使用索引</p>
+<div class="arithmatex">\[
+C_{worst}=t_{S}+b\cdot t_{T}
+\]</div>
 <p><strong>A6 辅助索引，非等值比较</strong><br />
-大于或大于等于的比较：点查询获取第一个元组，随后向下遍历并访问元组<br />
-$$<br />
-C_{worst}=(h_{i}+n)\cdot(t_{S}+t_{T})<br />
-$$<br />
-小于或小于等于的比较：从第一个叶子开始，向下遍历并访问元组，直到等于<br />
-$$<br />
-C_{worst}=n\cdot(t_{S}+t_{T})<br />
-$$</p>
+大于或大于等于的比较：点查询获取第一个元组，随后向下遍历并访问元组</p>
+<div class="arithmatex">\[
+C_{worst}=(h_{i}+n)\cdot(t_{S}+t_{T})
+\]</div>
+<p>小于或小于等于的比较：从第一个叶子开始，向下遍历并访问元组，直到等于</p>
+<div class="arithmatex">\[
+C_{worst}=n\cdot(t_{S}+t_{T})
+\]</div>
 <p><strong>位图索引扫描</strong><br />
 可以看出辅助索引在获取元组数量多时开销非常大。一种优化技巧是位图索引扫描。先利用辅助索引找到所有含有目标元组的块，但并不获取元组，而是在位图中标注。标注所有块后，使用线性扫描，但是跳过所有被标注的块。这一算法在最坏情况下仅比线性扫描略差。</p>
 <p>接下来考虑复合谓词。</p>
@@ -3408,62 +3392,62 @@ $$</p>
 <h4 id="122">1.2.2 开销分析<a class="headerlink" href="#122" title="Permanent link">&para;</a></h4>
 <p>设定每路拥有一个 Page 作为输入缓冲区，公有一个 Page 作为输出缓冲区。数据最初在磁盘上连续存储。</p>
 <p><strong>初始化归并段开销</strong><br />
-初始化归并段需要读入关系的所有 Block 再写出，这有 <span class="arithmatex">\(2b_{r}\)</span> 次块传输。每个归并段都需要一次读定位和一次写定位，共 <span class="arithmatex">\(2\left\lceil  \frac{b_{r}}{M}  \right\rceil\)</span> 次定位。因此初始化归并段的开销为：<br />
-$$<br />
-2b_{r}\cdot t_{T} + 2 \left\lceil  \frac{b_{r}}{M}  \right\rceil \cdot t_{T}<br />
-$$<br />
-<strong>归并开销</strong><br />
-产生的 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{M}  \right\rceil\)</span> 个归并段需要 <span class="arithmatex">\(\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil\)</span> 趟归并，记趟数为 <span class="arithmatex">\(P\)</span> 。每一趟归并中， <span class="arithmatex">\(b_{r}\)</span> 个 Block 都需一次读入和一次写出，贡献 <span class="arithmatex">\(2b_{r}\)</span> 次块传输。在最坏情况下每次块读写都需要定位，因此贡献 <span class="arithmatex">\(2b_{r}\)</span> 次定位。因此归并的开销为：<br />
-$$<br />
-2b_{r} \cdot P\cdot(t_{T}+t_{S})<br />
-$$</p>
+初始化归并段需要读入关系的所有 Block 再写出，这有 <span class="arithmatex">\(2b_{r}\)</span> 次块传输。每个归并段都需要一次读定位和一次写定位，共 <span class="arithmatex">\(2\left\lceil  \frac{b_{r}}{M}  \right\rceil\)</span> 次定位。因此初始化归并段的开销为：</p>
+<div class="arithmatex">\[
+2b_{r}\cdot t_{T} + 2 \left\lceil  \frac{b_{r}}{M}  \right\rceil \cdot t_{T}
+\]</div>
+<p><strong>归并开销</strong><br />
+产生的 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{M}  \right\rceil\)</span> 个归并段需要 <span class="arithmatex">\(\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil\)</span> 趟归并，记趟数为 <span class="arithmatex">\(P\)</span> 。每一趟归并中， <span class="arithmatex">\(b_{r}\)</span> 个 Block 都需一次读入和一次写出，贡献 <span class="arithmatex">\(2b_{r}\)</span> 次块传输。在最坏情况下每次块读写都需要定位，因此贡献 <span class="arithmatex">\(2b_{r}\)</span> 次定位。因此归并的开销为：</p>
+<div class="arithmatex">\[
+2b_{r} \cdot P\cdot(t_{T}+t_{S})
+\]</div>
 <p><strong>总开销</strong><br />
-总开销为：<br />
-$$<br />
-\begin{align}<br />
-C_{worst}<br />
-&amp; =  2\left\lceil  \frac{b_{r}}{M}  \right\rceil \cdot t_{S} + 2b_{r}\cdot t_{T} + 2b_{r} \cdot P \cdot (t_{T}+t_{S}) \<br />
-&amp; =<br />
-2b_{r}\cdot\left( \left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil+1  \right)\cdot t_{T}+\left( 2b_{r}\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil + 2\left\lceil  \frac{b_{r}}{M}  \right\rceil\right)\cdot t_{S}<br />
-\end{align}<br />
-$$</p>
-<p>但是本课程考虑：最后一趟可以只产生输出而不写入磁盘，因此不计磁盘开销。于是上述公式可以修正为：<br />
-$$<br />
-\begin{align}<br />
-C_{worst} =b_{r}\cdot\left( 2\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil+1  \right)\cdot t_{T}+\left( 2b_{r}\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil + 2\left\lceil  \frac{b_{r}}{M}  \right\rceil -b_{r} \right)\cdot t_{S}<br />
-\end{align}<br />
-$$<br />
-即块传输和定位各少 <span class="arithmatex">\(b_{r}\)</span> 次。</p>
+总开销为：</p>
+<div class="arithmatex">\[
+\begin{align}
+C_{worst}  
+&amp; =  2\left\lceil  \frac{b_{r}}{M}  \right\rceil \cdot t_{S} + 2b_{r}\cdot t_{T} + 2b_{r} \cdot P \cdot (t_{T}+t_{S}) \\
+&amp; =  
+2b_{r}\cdot\left( \left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil+1  \right)\cdot t_{T}+\left( 2b_{r}\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil + 2\left\lceil  \frac{b_{r}}{M}  \right\rceil\right)\cdot t_{S}
+\end{align}
+\]</div>
+<p>但是本课程考虑：最后一趟可以只产生输出而不写入磁盘，因此不计磁盘开销。于是上述公式可以修正为：</p>
+<div class="arithmatex">\[
+\begin{align}
+C_{worst} =b_{r}\cdot\left( 2\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil+1  \right)\cdot t_{T}+\left( 2b_{r}\left\lceil  \log_{N}\left( \frac{b_{r}}{M} \right)  \right\rceil + 2\left\lceil  \frac{b_{r}}{M}  \right\rceil -b_{r} \right)\cdot t_{S}
+\end{align}
+\]</div>
+<p>即块传输和定位各少 <span class="arithmatex">\(b_{r}\)</span> 次。</p>
 <p><strong>扩大缓冲区</strong><br />
 接下来扩大缓冲区规模，令每路输入缓冲区有 <span class="arithmatex">\(b_{i}\)</span> 个 Page ，公共输出缓冲区有 <span class="arithmatex">\(b_{o}\)</span> 个 Page ，<em>注意这较课本略有泛化</em> 。扩大 Buffer 的好处是一次定位能读写更多的块，从而减少定位次数。<mark>注意块传输次数不会被缓冲区规模直接影响，但是缓冲区规模增大可能导致路数减少，从而使趟数增多，我们假定路数仍为 N 。</mark> </p>
-<p>初始化归并段的定位次数不变。一趟归并中，本来一次读入一个块，现在一次读入 <span class="arithmatex">\(b_{i}\)</span> 个块，因此读定位次数从 <span class="arithmatex">\(b_{r}\)</span> 减少为 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{b_{i}}  \right\rceil\)</span> 。同理，写定位次数从 <span class="arithmatex">\(b_{r}\)</span> 减少为 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil\)</span> 。总的定位次数优化为：<br />
-$$<br />
-#Seek = 2\left\lceil  \frac{b_{r}}{M}  \right\rceil +\left( \left\lceil  \frac{b_{r}}{b_{i}}  \right\rceil +\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil  \right)\cdot P - \left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil <br />
-$$<br />
-注意最后减了一项最后一次输出。</p>
-<p>总的开销修正为：<br />
-$$<br />
+<p>初始化归并段的定位次数不变。一趟归并中，本来一次读入一个块，现在一次读入 <span class="arithmatex">\(b_{i}\)</span> 个块，因此读定位次数从 <span class="arithmatex">\(b_{r}\)</span> 减少为 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{b_{i}}  \right\rceil\)</span> 。同理，写定位次数从 <span class="arithmatex">\(b_{r}\)</span> 减少为 <span class="arithmatex">\(\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil\)</span> 。总的定位次数优化为：</p>
+<div class="arithmatex">\[
+\#Seek = 2\left\lceil  \frac{b_{r}}{M}  \right\rceil +\left( \left\lceil  \frac{b_{r}}{b_{i}}  \right\rceil +\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil  \right)\cdot P - \left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil 
+\]</div>
+<p>注意最后减了一项最后一次输出。</p>
+<p>总的开销修正为：</p>
+<p>$$<br />
 C_{worst}=2b_{r}(P+1)\cdot t_{T}+\left( 2\left\lceil  \frac{b_{r}}{M}  \right\rceil+ \left( \left\lceil  \frac{b_{r}}{b_{i}}  \right\rceil +\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil  \right) \cdot P  \right)\cdot t_{S} </p>
 <ul>
 <li>b_{r} \cdot t_{T}</li>
 <li>\left\lceil  \frac{b_{r}}{b_{o}}  \right\rceil \cdot t_{S}<br />
-$$<br />
-这个公式中，忽略的最后一次输出被单独放在最后。<em>实际上一般估计时不会忽略这一项，但教材就这么写了。</em> </li>
+$$</li>
 </ul>
-<p>另外，可以求出 <span class="arithmatex">\(N\)</span> 的最大值<br />
-$$<br />
-N_{max}=\left\lfloor  \frac{M - b_{o}}{b_{i}}  \right\rfloor<br />
-$$</p>
+<p>这个公式中，忽略的最后一次输出被单独放在最后。<em>实际上一般估计时不会忽略这一项，但教材就这么写了。</em> </p>
+<p>另外，可以求出 <span class="arithmatex">\(N\)</span> 的最大值</p>
+<div class="arithmatex">\[
+N_{max}=\left\lfloor  \frac{M - b_{o}}{b_{i}}  \right\rfloor
+\]</div>
 <p><strong>教材内容分析</strong><br />
 教材中，令 <span class="arithmatex">\(b_{o}=b_{i}=b_{b}\)</span> ，令 <span class="arithmatex">\(N=\left\lfloor  \frac{M}{b_{b}}  \right\rfloor-1\)</span> 。<br />
-得到块传输次数<br />
-$$<br />
-b_{r}\left( 2\left\lceil  \log_{\lfloor M/b_{b} \rfloor-1 } \left( \frac{b_{r}}{M} \right)  \right\rceil +1 \right) \cdot t_{T}<br />
-$$<br />
-寻道次数<br />
-$$<br />
-2\left\lceil  \frac{b_{r}}{M}  \right\rceil +\left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil \left( 2\left\lceil  \log_{\left\lfloor  \frac{M}{b_{b}}  \right\rfloor -1}\left( \frac{b_{r}}{M} \right)  \right\rceil -1 \right)<br />
-$$</p>
+得到块传输次数</p>
+<div class="arithmatex">\[
+b_{r}\left( 2\left\lceil  \log_{\lfloor M/b_{b} \rfloor-1 } \left( \frac{b_{r}}{M} \right)  \right\rceil +1 \right) \cdot t_{T}  
+\]</div>
+<p>寻道次数</p>
+<div class="arithmatex">\[
+2\left\lceil  \frac{b_{r}}{M}  \right\rceil +\left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil \left( 2\left\lceil  \log_{\left\lfloor  \frac{M}{b_{b}}  \right\rfloor -1}\left( \frac{b_{r}}{M} \right)  \right\rceil -1 \right)
+\]</div>
 <h3 id="13-join-operation">1.3 Join Operation<a class="headerlink" href="#13-join-operation" title="Permanent link">&para;</a></h3>
 <p>仅考虑等值内连接 <span class="arithmatex">\(r \bowtie s\)</span> ，并称 r 为外层关系，s 为内层关系。<br />
 忽略输出的开销，因为输出的元组数量难以估计。</p>
@@ -3480,10 +3464,10 @@ $$</p>
 <a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>        <span class="k">if</span> <span class="n">check</span><span class="p">(</span><span class="n">t_r</span><span class="p">,</span> <span class="n">t_s</span><span class="p">):</span>
 <a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>            <span class="n">emit</span><span class="p">(</span><span class="n">t_r</span><span class="p">,</span> <span class="n">t_s</span><span class="p">)</span>
 </code></pre></div></p>
-<p>在最坏情况下，r 中的每个元组都要求读取 s 中的所有块，贡献 <span class="arithmatex">\(n_{r}\cdot b_{s}\)</span> 次块读取。r 中的每个块都需要被读取，贡献 <span class="arithmatex">\(b_{r}\)</span> 次块读取。每一次 s 的遍历都需要一次定位，共 <span class="arithmatex">\(n_{r}\)</span> 次。每一个 r 中的块读取都需要一次定位，共 <span class="arithmatex">\(b_{r}\)</span> 次。<br />
-$$<br />
-C_{worst}=(n_{r}\cdot b_{s}+b_{r})\cdot t_{T}+(b_{r}+n_{r})\cdot t_{S}<br />
-$$</p>
+<p>在最坏情况下，r 中的每个元组都要求读取 s 中的所有块，贡献 <span class="arithmatex">\(n_{r}\cdot b_{s}\)</span> 次块读取。r 中的每个块都需要被读取，贡献 <span class="arithmatex">\(b_{r}\)</span> 次块读取。每一次 s 的遍历都需要一次定位，共 <span class="arithmatex">\(n_{r}\)</span> 次。每一个 r 中的块读取都需要一次定位，共 <span class="arithmatex">\(b_{r}\)</span> 次。</p>
+<div class="arithmatex">\[
+C_{worst}=(n_{r}\cdot b_{s}+b_{r})\cdot t_{T}+(b_{r}+n_{r})\cdot t_{S}
+\]</div>
 <p>在最好情况下，如果其中一个关系能被放到内存中，则只需要 2 次定位和 <span class="arithmatex">\(b_{r}+b_{s}\)</span> 次传输，这与两个关系都能被容纳于内存中的开销是一样的。</p>
 <p>这一算法通常不被使用。</p>
 <p><strong>Block Nested-loop Join</strong><br />
@@ -3495,27 +3479,28 @@ $$</p>
 <a id="__codelineno-48-5" name="__codelineno-48-5" href="#__codelineno-48-5"></a>                <span class="k">if</span> <span class="n">check</span><span class="p">(</span><span class="n">t_r</span><span class="p">,</span> <span class="n">t_s</span><span class="p">):</span>
 <a id="__codelineno-48-6" name="__codelineno-48-6" href="#__codelineno-48-6"></a>                    <span class="n">emit</span><span class="p">(</span><span class="n">t_r</span><span class="p">,</span> <span class="n">t_s</span><span class="p">)</span>
 </code></pre></div></p>
-<p>通过一次性比较两个块间的所有元组对，虽然总比较的次数没变，但是需要读取的块数减少了。原来 r 中的每个元组都需要遍历 s 中的块，但现在 r 中的在一个块中的元组可以共用一次 s 的遍历。<br />
-$$<br />
-C_{worst}=(b_{r}+b_{r}\cdot b_{s})\cdot t_{T}+(2b_{r})\cdot t_{S}<br />
-$$</p>
-<p>最好情况下，一个关系可以被容纳于内存，此时<br />
-$$<br />
-C_{best}=(b_{r}+b_{s})\cdot t_{T}+2\cdot t_{S}<br />
-$$</p>
+<p>通过一次性比较两个块间的所有元组对，虽然总比较的次数没变，但是需要读取的块数减少了。原来 r 中的每个元组都需要遍历 s 中的块，但现在 r 中的在一个块中的元组可以共用一次 s 的遍历。</p>
+<div class="arithmatex">\[
+C_{worst}=(b_{r}+b_{r}\cdot b_{s})\cdot t_{T}+(2b_{r})\cdot t_{S}
+\]</div>
+<p>最好情况下，一个关系可以被容纳于内存，此时</p>
+<div class="arithmatex">\[
+C_{best}=(b_{r}+b_{s})\cdot t_{T}+2\cdot t_{S}
+\]</div>
 <p>其它优化策略</p>
 <ul>
 <li>若谓词建立在超码上，则在第一次匹配时可以停止</li>
 <li>分配更多的 Input Buffer<ul>
 <li>注意，分配给外层关系是更优的，因为不仅可以减少定位次数，且内层关系的块传输次数是依赖于外层循环次数的。若分配给内层关系，则内外层关系的块传输次数都不会变化。</li>
-<li>若分配给外层关系 N 个 Page，则开销优化为 <br />
-$$<br />
-C=\left( b_{r}+\left\lceil  \frac{b_{r}}{N}  \right\rceil \cdot b_{s} \right)\cdot t_{T}+\left( 2\cdot \left\lceil  \frac{b_{r}}{N}  \right\rceil  \right)\cdot t_{S}<br />
-$$</li>
-<li>对内层关系交替前后遍历，可以最大化缓冲区数据重用</li>
+<li>若分配给外层关系 N 个 Page，则开销优化为 </li>
 </ul>
 </li>
 </ul>
+<div class="arithmatex">\[
+C=\left( b_{r}+\left\lceil  \frac{b_{r}}{N}  \right\rceil \cdot b_{s} \right)\cdot t_{T}+\left( 2\cdot \left\lceil  \frac{b_{r}}{N}  \right\rceil  \right)\cdot t_{S}
+\]</div>
+<div class="highlight"><pre><span></span><code>- 对内层关系交替前后遍历，可以最大化缓冲区数据重用
+</code></pre></div>
 <h4 id="132-index-based-join">1.3.2 Index-based Join<a class="headerlink" href="#132-index-based-join" title="Permanent link">&para;</a></h4>
 <p>若内层关系在谓词关心的字段上有索引，则可以利用索引来查找需要的元组。</p>
 <p><strong>Indexed Nested-loop Join</strong><br />
@@ -3524,10 +3509,10 @@ $$</li>
 <a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>    <span class="k">if</span> <span class="n">t_s</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a>        <span class="n">emit</span><span class="p">(</span><span class="n">t_r</span><span class="p">,</span> <span class="n">t_s</span><span class="p">)</span>
 </code></pre></div></p>
-<p>在最坏情况下，内存为表和索引各分配一个 Page。表的每个 Block 需要一次块传输和一次定位。此外，每个元组需要一次使用索引的查询，这一查询代价可以用上一节的内容估计，我们设为 <span class="arithmatex">\(c\)</span> 。<br />
-$$<br />
-C_{worst}=b_{r}\cdot(t_{T}+t_{S})+n_{r}\cdot c<br />
-$$</p>
+<p>在最坏情况下，内存为表和索引各分配一个 Page。表的每个 Block 需要一次块传输和一次定位。此外，每个元组需要一次使用索引的查询，这一查询代价可以用上一节的内容估计，我们设为 <span class="arithmatex">\(c\)</span> 。</p>
+<div class="arithmatex">\[
+C_{worst}=b_{r}\cdot(t_{T}+t_{S})+n_{r}\cdot c
+\]</div>
 <p>代价公式表明，但两个关系都有索引时，应当使用小关系作为外层。</p>
 <p>索引连接中，每次访问块都需要重新定位。在匹配元组多时，索引连接虽然减少了块传输次数，但增大了定位次数，导致其表现并不理想。</p>
 <h4 id="133-merge-join">1.3.3 Merge Join<a class="headerlink" href="#133-merge-join" title="Permanent link">&para;</a></h4>
@@ -3562,22 +3547,22 @@ $$</p>
 <a id="__codelineno-50-26" name="__codelineno-50-26" href="#__codelineno-50-26"></a>        <span class="n">ptr_r</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
 </code></pre></div><br />
 这一算法要求内存能够容纳 <span class="arithmatex">\(S_{s}\)</span>，当无法容纳时，可以采用块循环连接。</p>
-<p>总的开销是排序开销加上双指针遍历开销。其中遍历开销如下：<br />
-$$<br />
-C_{join}=(b_{r}+b_{s})\cdot (t_{T}+t_{S})<br />
-$$</p>
-<p>如果可以多分配 Input buffer，则可以优化为<br />
-$$<br />
-C_{join}=(b_{r}+b_{s})\cdot t_{T}+\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)\cdot t_{S}<br />
-$$<br />
-在有多余内存时，分配更多的 Input Buffer 可以减少定位次数，是有意义的。</p>
-<p>不均匀分配 <span class="arithmatex">\(x_{r}+ x_{s}=M\)</span>，可以求出最优解为<br />
-$$<br />
-\begin{align}<br />
-x_{r} &amp; =\frac{\sqrt{ b_{r} }}{\sqrt{ b_{r} }+\sqrt{ b_{s} }}M \<br />
-x_{s} &amp; =\frac{\sqrt{ b_{s} }}{\sqrt{ b_{r} }+\sqrt{ b_{s} }}M<br />
-\end{align}<br />
-$$</p>
+<p>总的开销是排序开销加上双指针遍历开销。其中遍历开销如下：</p>
+<div class="arithmatex">\[
+C_{join}=(b_{r}+b_{s})\cdot (t_{T}+t_{S})
+\]</div>
+<p>如果可以多分配 Input buffer，则可以优化为</p>
+<div class="arithmatex">\[
+C_{join}=(b_{r}+b_{s})\cdot t_{T}+\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)\cdot t_{S}
+\]</div>
+<p>在有多余内存时，分配更多的 Input Buffer 可以减少定位次数，是有意义的。</p>
+<p>不均匀分配 <span class="arithmatex">\(x_{r}+ x_{s}=M\)</span>，可以求出最优解为</p>
+<div class="arithmatex">\[
+\begin{align}
+x_{r} &amp; =\frac{\sqrt{ b_{r} }}{\sqrt{ b_{r} }+\sqrt{ b_{s} }}M \\
+x_{s} &amp; =\frac{\sqrt{ b_{s} }}{\sqrt{ b_{r} }+\sqrt{ b_{s} }}M
+\end{align}
+\]</div>
 <p><strong>Hybrid Merge Join</strong><br />
 若一个关系已排序，一个关系有辅助索引，则可以用混合归并连接。先对已排序的关系元组和索引的B+树叶子进行归并，得到一个即包含元组又包含元组指针的半物化结果。将该结果以指针指向的地址排序，然后进行物化。按地址排序可以最大化磁盘顺序读写。</p>
 <h4 id="134-hash-join">1.3.4 Hash Join<a class="headerlink" href="#134-hash-join" title="Permanent link">&para;</a></h4>
@@ -3626,11 +3611,11 @@ Hash 连接的基本思想是，先用 Hash 函数将元组按照连接字段划
 <p><mark>注意构造关系分区需要容于内存，但探测关系的分区不需要。因为探测关系的元组是逐个读取的。</mark></p>
 <p><strong>Spill</strong><br />
 选择了不当的 Hash 函数时，容易出现某一分区的元素数量显著多，这被称为倾斜（skew）。<br />
-为了防止倾斜，通常略微增大分区数量，引入避让因子（fudge factor） f<br />
-$$<br />
-n_{h}= \left\lceil  \frac{b_{s}}{M}  \right\rceil \cdot f<br />
-$$<br />
-此外，为了防止单分区溢出，有两种策略：</p>
+为了防止倾斜，通常略微增大分区数量，引入避让因子（fudge factor） f</p>
+<div class="arithmatex">\[
+n_{h}= \left\lceil  \frac{b_{s}}{M}  \right\rceil \cdot f
+\]</div>
+<p>此外，为了防止单分区溢出，有两种策略：</p>
 <ul>
 <li><strong>溢出分解 Overflow Resolution</strong><ul>
 <li>当发现某一分区元素数量过多时，进行递归分区。</li>
@@ -3646,25 +3631,25 @@ $$<br />
 <p><strong>Cost</strong><br />
 我们假定不存在溢出，不需要递归分区。<br />
 分区阶段，r 和 s 的每个块都需要被读入，贡献 <span class="arithmatex">\(b_{r}+b_{s}\)</span> 次块传输。分区后，每个分区都可能存在不满的块，导致总的块数比 <span class="arithmatex">\(b_{r}+b_{s}\)</span> 大，最大有 <span class="arithmatex">\(b_{r}+b_{s}+2n_{h}\)</span> 块。这些块需要被写到磁盘上，贡献 <span class="arithmatex">\(b_{r}+b_{s}+2n_{h}\)</span> 次块传输。读写定位 <span class="arithmatex">\(2\left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil+2\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil\)</span> 次。<br />
-探测阶段，只需要读不需要写，共读 <span class="arithmatex">\(b_{r}+b_{s}+2n_{h}\)</span> 块。读每个分区单独定位，共 <span class="arithmatex">\(2n_{h}\)</span> 次<br />
-$$<br />
-C_{worst}= [3(b_{r}+b_{s})+4n_{h}]\cdot t_{T}+\left[ 2\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)+2n_{h} \right]\cdot t_{S}<br />
-$$</p>
-<p>若考虑递归分区，设递归趟数为 <span class="arithmatex">\(P\)</span>，则<br />
-$$<br />
-\begin{align}<br />
-#Trans &amp; = 2(b_{r}+b_{s})P+b_{r}+b_{s} \ <br />
-#Seek  &amp; = 2\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)P<br />
-\end{align}<br />
-$$<br />
-每次递归都可以让 per partition 元素数量除以 <span class="arithmatex">\(n_{h}\)</span>，因此趟数为<br />
-$$<br />
-P = \left\lceil  \log_{n_{h} }\left( \frac{b_{s}}{M} \right)  \right\rceil <br />
-$$<br />
-每个 Buffer 都 <span class="arithmatex">\(b_{b}\)</span> 个 Page，留一个作为 Input Buffer，得到 <span class="arithmatex">\(n_{h}\)</span> 最大可以取<br />
-$$<br />
-n_{h}=\left\lfloor  \frac{M}{b_{b}}  \right\rfloor -1<br />
-$$</p>
+探测阶段，只需要读不需要写，共读 <span class="arithmatex">\(b_{r}+b_{s}+2n_{h}\)</span> 块。读每个分区单独定位，共 <span class="arithmatex">\(2n_{h}\)</span> 次</p>
+<div class="arithmatex">\[
+C_{worst}= [3(b_{r}+b_{s})+4n_{h}]\cdot t_{T}+\left[ 2\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)+2n_{h} \right]\cdot t_{S}
+\]</div>
+<p>若考虑递归分区，设递归趟数为 <span class="arithmatex">\(P\)</span>，则</p>
+<div class="arithmatex">\[
+\begin{align}
+\#Trans &amp; = 2(b_{r}+b_{s})P+b_{r}+b_{s} \\ 
+\#Seek  &amp; = 2\left( \left\lceil  \frac{b_{r}}{b_{b}}  \right\rceil +\left\lceil  \frac{b_{s}}{b_{b}}  \right\rceil  \right)P
+\end{align}
+\]</div>
+<p>每次递归都可以让 per partition 元素数量除以 <span class="arithmatex">\(n_{h}\)</span>，因此趟数为</p>
+<div class="arithmatex">\[
+P = \left\lceil  \log_{n_{h} }\left( \frac{b_{s}}{M} \right)  \right\rceil 
+\]</div>
+<p>每个 Buffer 都 <span class="arithmatex">\(b_{b}\)</span> 个 Page，留一个作为 Input Buffer，得到 <span class="arithmatex">\(n_{h}\)</span> 最大可以取</p>
+<div class="arithmatex">\[
+n_{h}=\left\lfloor  \frac{M}{b_{b}}  \right\rfloor -1
+\]</div>
 <p>当构造关系可以容于内存时，就不再需要分区，退化为 Hash Indexed Join，只需要两次定位和 <span class="arithmatex">\(b_{r}+b_{s}\)</span> 次块传输。</p>
 <h3 id="14">1.4 其他操作<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
 <p><strong>Unique</strong><br />
@@ -3703,11 +3688,11 @@ $$</p>
 </ul>
 </li>
 <li>物理上的实现选择<ul>
-<li>执行选择所有的算法、选择所使用的索引等<br />
-在优化中，二者通常交替进行，而非完全分离。</li>
+<li>执行选择所有的算法、选择所使用的索引等</li>
 </ul>
 </li>
 </ol>
+<p>在优化中，二者通常交替进行，而非完全分离。</p>
 <p>在所有等价的执行计划中，优化器需要估计其开销，从而选择最优的计划。</p>
 <h3 id="31-logical-equivalence">3.1 Logical Equivalence<a class="headerlink" href="#31-logical-equivalence" title="Permanent link">&para;</a></h3>
 <p>逻辑等价基于多重集扩展关系代数一系列的等价规则，在这里罗列如下：</p>
@@ -3758,25 +3743,23 @@ $$</p>
 <p><strong>Select Size Estimation</strong><br />
 规模估计采用等概率假设，即假设属性在值域中的每一个值上均匀分布。这导出如下选择率(selectivity)估计：  </p>
 <ul>
-<li>
-<p>不等值条件：<br />
-$$<br />
-sel(A&gt;v)=\frac{max(A)-v}{max(A)-min(A)}<br />
-$$</p>
-</li>
-<li>
-<p>等值条件：<br />
-$$<br />
-sel(A=v)=\frac{1}{V(A,r)}<br />
-$$</p>
-</li>
-<li>
-<p>等值连接：<br />
-$$<br />
-sel(r.A=s.B)=\frac{1}{\max(V(A,r),V(B,s))}<br />
-$$</p>
-</li>
+<li>不等值条件：</li>
 </ul>
+<div class="arithmatex">\[  
+sel(A&gt;v)=\frac{max(A)-v}{max(A)-min(A)}  
+\]</div>
+<ul>
+<li>等值条件：</li>
+</ul>
+<div class="arithmatex">\[  
+sel(A=v)=\frac{1}{V(A,r)}  
+\]</div>
+<ul>
+<li>等值连接：</li>
+</ul>
+<div class="arithmatex">\[  
+sel(r.A=s.B)=\frac{1}{\max(V(A,r),V(B,s))}  
+\]</div>
 <h1 id="7-transactions">7 Transactions<a class="headerlink" href="#7-transactions" title="Permanent link">&para;</a></h1>
 <p>事务是数据库执行的逻辑单元。一项事务由多条指令构成，对应了现实世界的一项业务。</p>
 <p>需要关注的事情：</p>
@@ -3837,7 +3820,7 @@ A+B 应当在事务前后不变。</p>
 </li>
 </ul>
 <p>已提交和中止被并称为 <strong>终止(terminated)</strong> 。前者是指令全部执行，后者是没有指令执行。</p>
-<p>![[Pasted image 20260603150340.png]]</p>
+<p><img alt="Pasted image 20260603150340" src="../attachments/Pasted%20image%2020260603150340.png" /></p>
 <p>注意</p>
 <ul>
 <li>可见的外部写无法被回滚。因此有的执行引擎将可见外部写延迟到提交之后。</li>
@@ -4034,18 +4017,18 @@ A+B 应当在事务前后不变。</p>
 <li>强两阶段封锁 Rigorous 2PL：在提交之后才释放锁<ul>
 <li>调度可以按照提交顺序串行化</li>
 <li>无级联，可恢复</li>
-<li>基本不用<br />
-大部分数据库实现了强两阶段封锁，但是指代为 Simple 2PL 。</li>
+<li>基本不用</li>
 </ul>
 </li>
 </ul>
+<p>大部分数据库实现了强两阶段封锁，但是指代为 Simple 2PL 。</p>
 <p><strong>锁转换 Lock Conversion</strong><br />
 引入锁转换可以提高并发度</p>
 <ul>
 <li>锁升级 Upgrade：持有读锁，转换写锁</li>
-<li>锁降级 Downgrade：持有写锁，转换读锁<br />
-2PL 要求锁升级只能发生在增长阶段，锁降级只能发生在缩减阶段。满足要求的调度是冲突可串行化调度。</li>
+<li>锁降级 Downgrade：持有写锁，转换读锁</li>
 </ul>
+<p>2PL 要求锁升级只能发生在增长阶段，锁降级只能发生在缩减阶段。满足要求的调度是冲突可串行化调度。</p>
 <p><strong>其它性质</strong></p>
 <ul>
 <li>2PL 是冲突可串行化的充分条件，但不是必要条件。存在不满足 2PL 的冲突可串行化调度。<ul>
@@ -4206,10 +4189,10 @@ A+B 应当在事务前后不变。</p>
 <ul>
 <li>IS：粗粒度 IS 指示希望细粒度 S</li>
 <li>IX：粗粒度 IX 指示希望细粒度 X 或 S</li>
-<li>SIX：粗粒度 SIX 指示粗粒度 S + 希望细粒度 X<br />
-在一个节点被显式加锁前，其祖先应当全部被加意向锁。<br />
-![[Pasted image 20260614203439.png]]</li>
+<li>SIX：粗粒度 SIX 指示粗粒度 S + 希望细粒度 X</li>
 </ul>
+<p>在一个节点被显式加锁前，其祖先应当全部被加意向锁。<br />
+<img alt="Pasted image 20260614203439" src="../attachments/Pasted%20image%2020260614203439.png" /></p>
 <p>完整的多粒度封锁规则如下：</p>
 <ul>
 <li>锁必须服从相容性矩阵</li>
@@ -4242,10 +4225,12 @@ A+B 应当在事务前后不变。</p>
 <li>与读操作冲突：先读后插导致逻辑错误</li>
 <li>与写操作冲突：先写后插导致逻辑错误</li>
 <li>与删除操作冲突</li>
-<li>与插入操作冲突<br />
-因此，可以设计插入和删除的封锁协议如下：</li>
+<li>与插入操作冲突</li>
 </ul>
 </li>
+</ul>
+<p>因此，可以设计插入和删除的封锁协议如下：</p>
+<ul>
 <li>插入：在插入后，赋予事务写锁</li>
 <li>删除：在删除前，事务请求写锁</li>
 </ul>
@@ -4337,9 +4322,9 @@ A+B 应当在事务前后不变。</p>
 <ul>
 <li><code>Start(T)</code> : 事务开始</li>
 <li><code>Validation(T)</code> : 完成读，开始有效性检查</li>
-<li><code>Finish(T)</code> : 完成写<br />
-并规定 <span class="arithmatex">\(TS(T)=Validation(T)\)</span> ，即事务的时间戳等于其开始有效性检查的时间戳。</li>
+<li><code>Finish(T)</code> : 完成写</li>
 </ul>
+<p>并规定 <span class="arithmatex">\(TS(T)=Validation(T)\)</span> ，即事务的时间戳等于其开始有效性检查的时间戳。</p>
 <p>事务 <span class="arithmatex">\(T_{i}\)</span> 可以有效写回的条件是对于任意早于 <span class="arithmatex">\(T_{i}\)</span> 的事务 <span class="arithmatex">\(T_{j}\)</span> 均满足以下条件之一</p>
 <ul>
 <li><span class="arithmatex">\(Finish(T_{j})&lt;Start(T_{i})\)</span> <ul>
@@ -4350,15 +4335,11 @@ A+B 应当在事务前后不变。</p>
 <li><span class="arithmatex">\(T_{j}\)</span> 的写在 <span class="arithmatex">\(T_{i}\)</span> 的读后开始，需要保证 <span class="arithmatex">\(T_{j}\)</span> 的写不影响 <span class="arithmatex">\(T_{i}\)</span> 的读</li>
 </ul>
 </li>
-<li>
-<p><span class="arithmatex">\(Validation(T_{i})&lt;Finish(T_{j})\)</span> ，且 <span class="arithmatex">\(T_{j}\)</span> 写的数据与 <span class="arithmatex">\(T_{i}\)</span> 读、写的数据无交</p>
-<ul>
+<li><span class="arithmatex">\(Validation(T_{i})&lt;Finish(T_{j})\)</span> ，且 <span class="arithmatex">\(T_{j}\)</span> 写的数据与 <span class="arithmatex">\(T_{i}\)</span> 读、写的数据无交<ul>
 <li>同理</li>
 </ul>
 </li>
-<li>
-<p>无级联：协议自动预防级联回滚</p>
-</li>
+<li>无级联：协议自动预防级联回滚</li>
 <li>饥饿：长事务可能饿死</li>
 </ul>
 <h1 id="recovery-system">Recovery System<a class="headerlink" href="#recovery-system" title="Permanent link">&para;</a></h1>
@@ -4598,14 +4579,14 @@ A+B 应当在事务前后不变。</p>
 <li>若是 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> ，则写补偿记录 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> ，并从 undo-list 中删除事务</li>
 </ul>
 </li>
-<li>遍历直到 undo-list 为空<br />
-此后，回归正常执行。<br />
-![[Pasted image 20260617205230.png]]</li>
+<li>遍历直到 undo-list 为空</li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
+<p>此后，回归正常执行。<br />
+<img alt="Pasted image 20260617205230" src="../attachments/Pasted%20image%2020260617205230.png" /></p>
 <h3 id="49-fuzzy-checkpoint">4.9 Fuzzy Checkpoint<a class="headerlink" href="#49-fuzzy-checkpoint" title="Permanent link">&para;</a></h3>
 <p>前文所述的检查点技术需要中止所有事务执行来输出日志和脏页，这被称为 <strong>Sharp Checkpoint</strong> 。 <strong>模糊检查点技术(Fuzzy Checkpoint)</strong> 允许在创建检查点期间不中断事务的执行，从而提高效率。</p>
 <p>流程如下：</p>
@@ -4662,10 +4643,10 @@ ARIES 中，一条日志记录的结构如下：</p>
 <li>LSN</li>
 <li>TxnID</li>
 <li>UndoNextLSN：指向下一条要 undo 的记录</li>
-<li>RedoInfo<br />
-当一条日志记录被 Undo 时，写补偿记录 CLR。在 ARIES 中，CLR 会被 Redo 但不会被 Undo，因此又称 Redo-Only Log Record。在 Redo Phase 结束后，由于 CLR 被 redo ，事务会处于半回滚状态，此时通过 UndoNextLSN 找到下一条需要 undo 的记录来继续 undo。<br />
-这一设计使得 ARIES 支持 <strong>部分回滚(Partial Rollback)</strong> 。</li>
+<li>RedoInfo</li>
 </ul>
+<p>当一条日志记录被 Undo 时，写补偿记录 CLR。在 ARIES 中，CLR 会被 Redo 但不会被 Undo，因此又称 Redo-Only Log Record。在 Redo Phase 结束后，由于 CLR 被 redo ，事务会处于半回滚状态，此时通过 UndoNextLSN 找到下一条需要 undo 的记录来继续 undo。<br />
+这一设计使得 ARIES 支持 <strong>部分回滚(Partial Rollback)</strong> 。</p>
 <p><strong>PageLSN</strong><br />
 每个 Page，无论驻留在磁盘还是内存中，记录的最后一次修改本 Page 的日志记录 LSN</p>
 <ul>
@@ -4682,9 +4663,9 @@ ARIES 中，一条日志记录的结构如下：</p>
 <ul>
 <li>PageID：脏页</li>
 <li>PageLSN：脏页的最后一次修改</li>
-<li>RecLSN：被输出后，脏页的第一次修改，即使该页变脏的记录LSN<br />
-通过维护 RecLSN，系统在 redo 时可以忽略写该页但是 LSN 早于 RecLSN 的记录，因为它们已经被输出。</li>
+<li>RecLSN：被输出后，脏页的第一次修改，即使该页变脏的记录LSN</li>
 </ul>
+<p>通过维护 RecLSN，系统在 redo 时可以忽略写该页但是 LSN 早于 RecLSN 的记录，因为它们已经被输出。</p>
 <p><strong>Fully Fuzzy Checkpoint</strong><br />
 ARIES 中采用的是 Fully Fuzzy Checkpoint 技术，其完全不中止事务：</p>
 <ol>
