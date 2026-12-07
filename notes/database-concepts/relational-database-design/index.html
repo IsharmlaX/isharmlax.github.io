@@ -1,0 +1,2462 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A personal cabin for notes, essays and experiments">
+      
+      
+      
+        <link rel="canonical" href="https://notes.ishar.icu/notes/database-concepts/relational-database-design/">
+      
+      
+        <link rel="prev" href="../entity-relationship-model/">
+      
+      
+        <link rel="next" href="../physical-storage-systems/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../material/library">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Relational Database Design - Ishar's Cabin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#relational-database-design" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-header__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ishar's Cabin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Relational Database Design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue"  aria-label="light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../general/mao-gai/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  通识课
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机图形学
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../database-concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  数据库系统概念
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../OOP/oop/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  面向对象程序设计
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  项目
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-nav__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Ishar's Cabin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通识课
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    通识课
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/mao-gai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    毛概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/ma-yuan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    马原
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机图形学
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机图形学
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentals of Computer Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据库系统概念
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    数据库系统概念
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    章节总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-dbms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to DBMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关系模型 Relation Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intermediate-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intermediate SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entity-relationship-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-good-relaional-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Good Relaional Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Good Relaional Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 规范化理论
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-functional-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 函数依赖 Functional dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 函数依赖 Functional dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 平凡函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 码与函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 无损分解与函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 函数依赖理论
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 函数依赖理论">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 函数依赖集的闭包
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 公理体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 属性集的闭包
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 正则覆盖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-dependency-preserving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 依赖保持 Dependency-Preserving
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 范式 Normalization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 范式 Normalization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-boyce-codd-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Boyce-Codd 范式 BCNF
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.1 Boyce-Codd 范式 BCNF">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#411-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.1 BCNF 验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#412-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.2 BCNF 分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#413-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.3 BCNF 与 保持依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-3nf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 3NF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 多值依赖
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical-storage-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Storage Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-storage-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query Processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concurrency-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recovery-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面向对象程序设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    面向对象程序设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OOP/oop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-Oriented Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    项目
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    汇编与接口
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    汇编与接口
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/ASaI/project1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Research on Virtual Functions and Dynamic Dispatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-good-relaional-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Good Relaional Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Good Relaional Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 规范化理论
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-functional-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 函数依赖 Functional dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 函数依赖 Functional dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 平凡函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 码与函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 无损分解与函数依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 函数依赖理论
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 函数依赖理论">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 函数依赖集的闭包
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 公理体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 属性集的闭包
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 正则覆盖
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-dependency-preserving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 依赖保持 Dependency-Preserving
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 范式 Normalization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 范式 Normalization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-boyce-codd-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Boyce-Codd 范式 BCNF
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.1 Boyce-Codd 范式 BCNF">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#411-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.1 BCNF 验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#412-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.2 BCNF 分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#413-bcnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1.3 BCNF 与 保持依赖
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-3nf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 3NF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 多值依赖
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="relational-database-design">Relational Database Design<a class="headerlink" href="#relational-database-design" title="Permanent link">&para;</a></h1>
+<p>本节讲述如何优化一个关系模式为 “好的” 关系数据库模式。</p>
+<h2 id="1-good-relaional-design">1 Good Relaional Design<a class="headerlink" href="#1-good-relaional-design" title="Permanent link">&para;</a></h2>
+<p>不好的关系设计会导致信息冗余以及不完整的问题，此时需要对关系进行合并和分解。</p>
+<h3 id="11">1.1 分解<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>可以将一张表的属性拆分为两部分：<span class="arithmatex">\(R=R_{1}\cup R_{2}\)</span>，然后用两张表 <span class="arithmatex">\(r(R_{1}),r(R_{2})\)</span> 来替代原来的表 <span class="arithmatex">\(r(R)\)</span>。</p>
+<p><strong>无损分解 Lossless-join Decomposition</strong><br />
+关系的拆分可能导致信息的损失，例如下面的拆分：<br />
+<img alt="Pasted image 20260414133829" src="../attachments/Pasted%20image%2020260414133829.png" /><br />
+无损的关系拆分可以表述为：</p>
+<div class="arithmatex">\[
+\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) = r
+\]</div>
+<p>对应的，有损拆分是：</p>
+<div class="arithmatex">\[
+\Pi_{R_{1}}(r) \bowtie\Pi_{R_{2}}(r) \subset r
+\]</div>
+<p>无损拆分要求：拆分后两个关系的公共属性集必须是其中一个关系的超键，且是另一个关系的外键</p>
+<h3 id="12">1.2 规范化理论<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p>规范化（Normalization）的目的是生成一组关系模式，允许我们存储数据同时避免不要的冗余。规范化的流程可以概括如下：</p>
+<ol>
+<li>确定怎样的关系模式是“良构的”，这些“良构的”定义称为范式。</li>
+<li>考虑设计中所有的关系模式，若其不是“良构的”，则将其分解为若干更小的关系模式，使每个关系模式都是“良构的”。</li>
+</ol>
+<h2 id="2-functional-dependencies">2 函数依赖 Functional dependencies<a class="headerlink" href="#2-functional-dependencies" title="Permanent link">&para;</a></h2>
+<p>函数依赖是关系模式上的完整性约束，其代表属性间的从属关系。通过函数依赖，我们可以形式化描述现实世界中的规则。</p>
+<h3 id="21">2.1 定义<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p>函数依赖定义在关系模式的属性集上，对于关系中的两个元组，若其在属性集 <span class="arithmatex">\(\alpha\)</span> 上的等同可以推出属性集 <span class="arithmatex">\(\beta\)</span> 上的等同，我们就称 <span class="arithmatex">\(\beta\)</span> 依赖于 <span class="arithmatex">\(\alpha\)</span> 。具体表述如下：</p>
+<blockquote>
+<p>对于关系模式 <span class="arithmatex">\(R\)</span> 的两个属性集 <span class="arithmatex">\(\alpha,\beta \subseteq R\)</span>，我们称 R 的实例 <span class="arithmatex">\(r(R)\)</span> 满足函数依赖 <span class="arithmatex">\(\alpha \to \beta\)</span> ，当且仅当对于关系 <span class="arithmatex">\(r\)</span> 中的任意两个元组 <span class="arithmatex">\(t_{1},t_{2}\)</span> 有<br />
+$<span class="arithmatex">\(t_{1}[\alpha]=t_{2}[\alpha] \implies t_{1}[\beta] =t_{2}[\beta]\)</span>$</p>
+</blockquote>
+<p>一系列函数依赖的集合称为一个函数依赖集，通常记作 <span class="arithmatex">\(F\)</span>。从离散数学的角度讲，<span class="arithmatex">\(F\)</span> 是定义在 <span class="arithmatex">\(R\)</span> 的幂集上的数学关系。</p>
+<p>数据库是对真实世界中的实体和联系的建模，而真实世界的数据通常存在一些规则，例如每个人只有一个名字、身份证唯一确定一个人的信息等。一个关系模式的满足所有这种真实世界约束的实例被称为该模式的 <strong>合法实例(Legal Instance)</strong> 。</p>
+<p>在现实约束下，若一个关系模式的所有合法实例均满足某个函数依赖，则称这个模式满足该函数依赖。具体表述如下：</p>
+<blockquote>
+<p>对于关系模式 <span class="arithmatex">\(R\)</span> 上的函数依赖 <span class="arithmatex">\(\alpha \to \beta\)</span> ，我们称 <span class="arithmatex">\(R\)</span> 满足函数依赖 <span class="arithmatex">\(\alpha \to\beta\)</span>，当且仅当任意合法实例 <span class="arithmatex">\(r(R)\)</span> 均满足函数依赖 <span class="arithmatex">\(\alpha\to\beta\)</span></p>
+</blockquote>
+<p>因此我们可以通过函数依赖来描述真实世界的约束，即一个模式的合法实例应该满足的规则。</p>
+<h3 id="22">2.2 平凡函数依赖<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>一些显而易见的函数依赖被称为 <strong>平凡函数依赖</strong> </p>
+<ul>
+<li><span class="arithmatex">\(\beta \subset\alpha\)</span> 时 <span class="arithmatex">\(\alpha\to\beta\)</span></li>
+<li><span class="arithmatex">\(\alpha \to \alpha\)</span></li>
+</ul>
+<p>这二者可以统一为一条：</p>
+<div class="arithmatex">\[
+\beta \subseteq \alpha \implies \alpha\to\beta
+\]</div>
+<h3 id="23">2.3 码与函数依赖<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<p><strong>超码</strong> 可以用函数依赖表述为：</p>
+<blockquote>
+<p>称 <span class="arithmatex">\(K \subseteq R\)</span> 为 <span class="arithmatex">\(r(R)\)</span> 的超码，当且仅当 <span class="arithmatex">\(r(R)\)</span> 满足函数依赖 <span class="arithmatex">\(K\to R\)</span></p>
+</blockquote>
+<p><strong>候选码</strong> 可以表述为：</p>
+<blockquote>
+<p>称 <span class="arithmatex">\(K\subseteq R\)</span> 为 <span class="arithmatex">\(r(R)\)</span> 的候选码，当且仅当 <span class="arithmatex">\(r(R)\)</span> 满足函数依赖 <span class="arithmatex">\(K\to R\)</span> 且对于任意 <span class="arithmatex">\(K'\subset K\)</span>，不满足 <span class="arithmatex">\(K'\to R\)</span></p>
+</blockquote>
+<h3 id="24">2.4 无损分解与函数依赖<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<p>一个分解 <span class="arithmatex">\(R=R_{1}\cup R_{2}\)</span> 是无损的，当且仅当下面至少一条成立</p>
+<ul>
+<li><span class="arithmatex">\(R_{1}\cap R_{2} \to R_{1}\)</span></li>
+<li><span class="arithmatex">\(R_{1}\cap R_{2} \to R_{2}\)</span></li>
+</ul>
+<h2 id="3">3 函数依赖理论<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 函数依赖集的闭包<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>一个函数依赖集 <span class="arithmatex">\(F\)</span> 的闭包定义为所有可以由 <span class="arithmatex">\(F\)</span> 中的函数依赖推导得到的函数依赖构成的集合，记为 <span class="arithmatex">\(F^+\)</span>。</p>
+<p><strong>逻辑蕴含(Logically Imply)</strong> </p>
+<blockquote>
+<p>给定一个模式 <span class="arithmatex">\(R\)</span> 和 <span class="arithmatex">\(R\)</span> 上的函数依赖集 <span class="arithmatex">\(F\)</span> ，我们称函数依赖 <span class="arithmatex">\(F\)</span> 逻辑蕴含 <span class="arithmatex">\(f\)</span> ，当且仅当 <span class="arithmatex">\(r(R)\)</span> 的所有满足 <span class="arithmatex">\(F\)</span> 的实例均满足 <span class="arithmatex">\(f\)</span> 。</p>
+</blockquote>
+<p><strong>闭包(Closure)</strong></p>
+<blockquote>
+<p>给定一个模式 <span class="arithmatex">\(R\)</span> 和 <span class="arithmatex">\(R\)</span> 上的函数依赖集 <span class="arithmatex">\(F\)</span>，我们定义 <span class="arithmatex">\(F\)</span> 的闭包 <span class="arithmatex">\(F^+\)</span> 为所有 <span class="arithmatex">\(F\)</span> 逻辑蕴含的函数依赖的集合。</p>
+</blockquote>
+<p><strong>等价</strong><br />
+函数依赖集的等价可以定义为闭包相同。</p>
+<h3 id="32">3.2 公理体系<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p>函数依赖具有三条公理，它们被称为 <strong>阿姆斯特朗公理系统(Armstrong's Axioms)</strong>：</p>
+<ul>
+<li>传递律 Transitivity：<span class="arithmatex">\(\alpha\to\beta,\beta\to\gamma \implies \alpha\to\gamma\)</span></li>
+<li>自反律 Reflexivity：<span class="arithmatex">\(\beta \subseteq\alpha\implies\alpha\to\beta\)</span></li>
+<li>增广律 Augmentation：<span class="arithmatex">\(\alpha\to\beta \implies \alpha\gamma \to \beta\gamma\)</span></li>
+</ul>
+<p>阿姆斯特朗公理系统是</p>
+<ul>
+<li>有效的：不会产生不正确的函数依赖</li>
+<li>完备的：可以产生闭包中所有的函数依赖</li>
+</ul>
+<p>基于公理，我们可以得到如下推论：</p>
+<ul>
+<li>合并 Union：<span class="arithmatex">\(\alpha\to\beta,\alpha\to\gamma\implies\alpha\to\beta\gamma\)</span></li>
+<li>分解 Decomposition：<span class="arithmatex">\(\alpha\to\beta\gamma\implies\alpha\to\beta\)</span></li>
+<li>伪传递：<span class="arithmatex">\(\alpha\to\beta,\beta\gamma\to\delta\implies\alpha\gamma\to\delta\)</span></li>
+<li>去重：<span class="arithmatex">\(\alpha\gamma\to\beta\gamma\implies\alpha\gamma\to\beta\)</span></li>
+</ul>
+<p>这里给出一种直接利用公理计算依赖集闭包的算法：<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">F_closure</span> <span class="o">=</span> <span class="n">F</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">构建自反闭包</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">while</span> <span class="n">F_closure</span> <span class="ow">not</span> <span class="n">change</span><span class="p">:</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">F_closure</span><span class="o">.</span><span class="n">augmentive_closure</span><span class="p">()</span> <span class="c1"># 构建增补闭包</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">F_closure</span><span class="o">.</span><span class="n">transitive_closure</span><span class="p">()</span> <span class="c1"># 构建传递闭包</span>
+</code></pre></div><br />
+先求自反闭包，然后循环求增补闭包、传递闭包，直到闭包不再变化。</p>
+<h3 id="33">3.3 属性集的闭包<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p>若 <span class="arithmatex">\(\alpha\to\beta\)</span> ，我们称 <span class="arithmatex">\(\beta\)</span> 被 <span class="arithmatex">\(\alpha\)</span> <strong>函数决定(Functionally Determine)</strong> 。</p>
+<p>属性集的闭包是一个属性集能函数决定的最大属性集</p>
+<blockquote>
+<p>给定一个模式 <span class="arithmatex">\(R\)</span> 和 <span class="arithmatex">\(R\)</span> 上的函数依赖集 <span class="arithmatex">\(F\)</span>，属性集 <span class="arithmatex">\(\alpha \subseteq R\)</span> 的闭包 <span class="arithmatex">\(\alpha^+\)</span> 定义为：<br />
+1. <span class="arithmatex">\(\alpha \to \alpha^+\)</span><br />
+2. <span class="arithmatex">\(\forall\beta\in R\)</span> ，<span class="arithmatex">\(F\)</span> 不蕴含依赖 <span class="arithmatex">\(\alpha\to(\beta \cup \alpha^+)\)</span></p>
+</blockquote>
+<p>属性集的闭包可以用来判断一个属性集是否为模式的超码：</p>
+<blockquote>
+<p>属性集 <span class="arithmatex">\(\alpha\)</span> 是模式的超码等价于 <span class="arithmatex">\(\alpha^+=R\)</span></p>
+</blockquote>
+<p>我们可以通过以下算法来计算属性集的闭包： <br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">old_result</span> <span class="o">=</span> <span class="nb">set</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">result</span> <span class="o">=</span> <span class="nb">set</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">while</span> <span class="n">result</span> <span class="o">!=</span> <span class="n">old_result</span><span class="p">:</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">old_result</span> <span class="o">=</span> <span class="n">result</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">F</span><span class="p">:</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">contain</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>  
+</code></pre></div><br />
+该算法不断利用依赖集 <span class="arithmatex">\(F\)</span> 推导能够决定的属性，直到没有新的属性被推出。</p>
+<blockquote>
+<p><strong><em>在实际题目中，通过画有向图的方法计算闭包往往比应用算法更快</em></strong></p>
+</blockquote>
+<p>可以发现计算属性集闭包的算法并不需要计算规模可能很大的依赖集的闭包，我们可以利用属性集闭包来计算依赖集闭包，算法略去。</p>
+<p>属性集的闭包有以下用途：</p>
+<ol>
+<li>测试属性集是否为超码</li>
+<li>判断属性集间的依赖关系</li>
+<li>提供了计算依赖集闭包的另一种算法</li>
+</ol>
+<h3 id="34">3.4 正则覆盖<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<p>当我们对一个关系进行依赖集测试的时候，总是希望依赖集越简单越好，因此我们希望化简依赖集为最简形式，这一最简形式被称为原依赖集的 <strong>正则覆盖(Canonical Cover)</strong> 。</p>
+<p><strong>无关属性(Extraneous Attribute)</strong><br />
+对于依赖 <span class="arithmatex">\((\alpha\to\beta)\in F\)</span>，若我们可以从 <span class="arithmatex">\(\alpha\)</span> 或 <span class="arithmatex">\(\beta\)</span> 中删去一个属性 A 而不改变依赖集的闭包，则称该属性是无关的，形式化的：</p>
+<blockquote>
+<p>给定依赖集 <span class="arithmatex">\(F\)</span>，其中存在一条依赖 <span class="arithmatex">\(f=\alpha\to\beta\)</span><br />
+若 <span class="arithmatex">\(A\in\alpha\)</span> 且 <span class="arithmatex">\(F\)</span> 逻辑蕴含 <span class="arithmatex">\((F-\{ \alpha\to\beta \})\cup \{ (\alpha-A)\to\beta \}\)</span> ，则称 <span class="arithmatex">\(A\)</span> 是无关属性<br />
+若 <span class="arithmatex">\(B\in\beta\)</span> 且 <span class="arithmatex">\((F-\{ \alpha\to\beta \})\cup \{ \alpha\to (\beta-B) \}\)</span> 逻辑蕴含 <span class="arithmatex">\(F\)</span> ，则称 <span class="arithmatex">\(B\)</span> 是无关属性</p>
+</blockquote>
+<p>这里值得注意：</p>
+<ul>
+<li>从一条依赖的左边删除属性，会得到不弱于原来依赖的依赖</li>
+<li>从一条依赖的右边删除属性，会得到不强于原来依赖的依赖</li>
+</ul>
+<p>因此上述逻辑蕴含若取逆，则总是成立的。</p>
+<p>我们可以通过属性集闭包的方式来检验一个属性是否是无关的：</p>
+<ul>
+<li>对于 <span class="arithmatex">\(A\in\alpha\)</span>，删除 <span class="arithmatex">\(A\)</span> 后，令 <span class="arithmatex">\(\gamma=\alpha-\{ A \}\)</span> ，若 <span class="arithmatex">\(\beta \subseteq\gamma^+\)</span> ，则 <span class="arithmatex">\(A\)</span> 是无关的</li>
+<li>对于 <span class="arithmatex">\(B\in\beta\)</span>，删除 <span class="arithmatex">\(B\)</span> 后，若 <span class="arithmatex">\(B\in\alpha^+\)</span> ，则 <span class="arithmatex">\(B\)</span> 是无关的</li>
+</ul>
+<p>请注意，等价的依赖集可以拥有不同的无关属性；同一个依赖集中，一个无关属性的删除可能导致另一个无关属性不再无关。因此属性是否无关依赖于依赖集而非依赖集的闭包。</p>
+<p><strong>正则覆盖(Canonical Cover)</strong><br />
+正则覆盖定义为满足如下性质的依赖集：</p>
+<ol>
+<li>一个依赖 <span class="arithmatex">\(F\)</span> 的正则覆盖 <span class="arithmatex">\(F_{C}\)</span> 与原依赖等价</li>
+<li><span class="arithmatex">\(F_{C}\)</span> 没有无关属性</li>
+<li><span class="arithmatex">\(F_{C}\)</span> 的被依赖项不重复</li>
+</ol>
+<p>第一条说明信息不受损，第二、三条定义了最简化的要求。</p>
+<p>下面给出一种计算正则覆盖的算法：<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">Fc</span> <span class="o">=</span> <span class="nb">set</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">while</span> <span class="n">Fc</span> <span class="n">changes</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">合并</span> <span class="n">Fc</span> <span class="n">中</span> <span class="n">a</span><span class="o">-&gt;</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="o">-&gt;</span><span class="n">c</span> <span class="o">=&gt;</span> <span class="n">a</span><span class="o">-&gt;</span><span class="n">bc</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">删除无关属性</span>
+</code></pre></div></p>
+<p>注意，正则覆盖并不是唯一的。</p>
+<h3 id="35-dependency-preserving">3.5 依赖保持 Dependency-Preserving<a class="headerlink" href="#35-dependency-preserving" title="Permanent link">&para;</a></h3>
+<p>当我们将一个关系 <span class="arithmatex">\(R\)</span> 分解为 <span class="arithmatex">\(\{ R_{1},\dots,R_{n} \}\)</span> 时，依赖集也随之拆分。</p>
+<p>我们记 <span class="arithmatex">\(F_{i}\)</span> 为 <span class="arithmatex">\(F^+\)</span> 中只包含 <span class="arithmatex">\(R_{i}\)</span> 中的属性的依赖。在 <span class="arithmatex">\(R_{i}\)</span> 上检查依赖集时，只能检查 <span class="arithmatex">\(F_{i}\)</span> 中的依赖。但是 <span class="arithmatex">\(F\)</span> 可能蕴含跨越子关系的依赖，这将导致检查 <span class="arithmatex">\(F_{i}\)</span> 是不够的，还需要跨关系检查。若记 <span class="arithmatex">\(F'=\bigcup_{i=1}^nF_{i}\)</span> ，则上述情况即 <span class="arithmatex">\(F'^+\neq F^+\)</span> 。</p>
+<p>例如：<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>R = ABC =&gt; R1 = AB, R2 = AC
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>F = {A-&gt;B, BC-&gt;A}
+</code></pre></div><br />
+这样的拆分将导致依赖 B-&gt;C 必须跨越子关系检查。</p>
+<p><strong>保持依赖的分解(Dependency-preserving Decomposition)</strong><br />
+形式化的，保持依赖的分解定义如下：</p>
+<blockquote>
+<p>我们称一个关系分解 <span class="arithmatex">\(R=\bigcup_{i=1}^n R_{i}\)</span> 为依赖保持的，当且仅当 <span class="arithmatex">\(\bigcup_{i=1}^n F_{i}\)</span> 与 <span class="arithmatex">\(F\)</span> 等价。</p>
+</blockquote>
+<p><strong>验证依赖保持</strong><br />
+朴素的，有以下两种方法：</p>
+<ol>
+<li>如果 <span class="arithmatex">\(F\)</span> 中的每一条依赖都能在某一个子关系 <span class="arithmatex">\(R_{i}\)</span> 上验证，那自然分解是依赖保持的<ul>
+<li>充分条件，无法验证任意的分解</li>
+</ul>
+</li>
+<li>计算 <span class="arithmatex">\(\bigcup_{i=1}^nF_{i}\)</span> 的闭包，与 <span class="arithmatex">\(F^+\)</span> 对比<ul>
+<li>充要条件</li>
+<li>开销很大，指数时间</li>
+</ul>
+</li>
+</ol>
+<p>实际上，从依赖集入手是不恰当的，因为 <span class="arithmatex">\(F_{i}\)</span> 的计算需要先计算 <span class="arithmatex">\(F^+\)</span> ，这份开销是不可避免的。将属性集作为切入点是更合适的。这确立了我们的核心思想：</p>
+<ol>
+<li>逐条验证 <span class="arithmatex">\(F\)</span> 中的依赖</li>
+<li>用属性闭包替代依赖闭包进行验证</li>
+</ol>
+<p>具体的，验证一条 <span class="arithmatex">\(F\)</span> 中的依赖 <span class="arithmatex">\(\alpha\to\beta\)</span> 的步骤为：</p>
+<ol>
+<li>求 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F'\)</span> 下的闭包 <span class="arithmatex">\(\alpha^+\)</span></li>
+<li>验证 <span class="arithmatex">\(\beta \in \alpha^+\)</span></li>
+</ol>
+<p>求 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F'\)</span> 下的闭包又可以进一步拆分为：</p>
+<ol>
+<li>求 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F_{i}\)</span> 下的闭包</li>
+<li>取并集</li>
+</ol>
+<p>现在我们需要在不求 <span class="arithmatex">\(F_{i}\)</span> 的条件下，求出 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F_{i}\)</span> 下的闭包。只需注意到：</p>
+<blockquote>
+<p><span class="arithmatex">\((\alpha \cap R_{i})\)</span> 在 <span class="arithmatex">\(F\)</span> 下的闭包与 <span class="arithmatex">\(R_{i}\)</span> 的交等于 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\(F_{i}\)</span> 下的闭包</p>
+</blockquote>
+<p>完整的算法为：<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span> <span class="n">a</span><span class="o">-&gt;</span><span class="n">b</span> <span class="ow">in</span> <span class="n">F</span><span class="p">:</span>  <span class="c1"># 遍历 F 中的依赖</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">a</span>  <span class="c1"># result: a 在 F‘ 下的闭包</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">while</span> <span class="n">result</span> <span class="n">changes</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>            <span class="n">t</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">intersect</span><span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">F</span><span class="p">)</span><span class="o">.</span><span class="n">intersect</span><span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>            <span class="n">result</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">if</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="k">pass</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="n">alert</span><span class="p">()</span>
+</code></pre></div></p>
+<h2 id="4-normalization">4 范式 Normalization<a class="headerlink" href="#4-normalization" title="Permanent link">&para;</a></h2>
+<p>本节介绍两种最常用的范式</p>
+<ul>
+<li>BCNF</li>
+<li>3NF</li>
+</ul>
+<h3 id="41-boyce-codd-bcnf">4.1 Boyce-Codd 范式 BCNF<a class="headerlink" href="#41-boyce-codd-bcnf" title="Permanent link">&para;</a></h3>
+<p>BCNF 范式是较为常用的范式之一，它消除了函数依赖能够发现的所有冗余，其定义如下：</p>
+<blockquote>
+<p>我们称一个关系 <span class="arithmatex">\(R\)</span> 关于依赖 <span class="arithmatex">\(F\)</span> 满足 BCNF 范式，当且仅当 <span class="arithmatex">\(F^+\)</span> 中的 <span class="arithmatex">\(R\)</span> 上的依赖 <span class="arithmatex">\(\alpha\to\beta\ (\alpha \subseteq R,\ \beta \subseteq R)\)</span> 均满足以下之一：<br />
+1. 平凡依赖 <span class="arithmatex">\(\beta \subseteq\alpha\)</span><br />
+2. <span class="arithmatex">\(\alpha\)</span> 是 <span class="arithmatex">\(R\)</span> 的超码</p>
+</blockquote>
+<p>即，所有非平凡依赖的被依赖项，都是超码。</p>
+<p>这里有几个注意点：</p>
+<ul>
+<li><span class="arithmatex">\(F\)</span> 不一定只定义在 <span class="arithmatex">\(R\)</span> 上，可以含有更多的关系</li>
+<li>由于 <span class="arithmatex">\(F\)</span> 可能跨越关系，我们需要考虑 <span class="arithmatex">\(F\)</span> 的闭包，这是因为可能存在可以间接推出的 <span class="arithmatex">\(R\)</span> 上的依赖。当 <span class="arithmatex">\(F\)</span> 只包含 <span class="arithmatex">\(R\)</span> 中的属性时，考虑闭包是不必要的。</li>
+<li>考虑 <span class="arithmatex">\(R\)</span> 时，我们限制 <span class="arithmatex">\(\alpha \subseteq R,\ \beta \subseteq R\)</span></li>
+<li>超码指 <span class="arithmatex">\(R\)</span> 上的超码，而非 <span class="arithmatex">\(F\)</span> 下的超码</li>
+<li>一个数据库属于 BCNF 的要求是其中每一个关系均满足 BCNF。</li>
+<li>特别的，任何只包含两个属性的关系都满足 BCNF</li>
+</ul>
+<h4 id="411-bcnf">4.1.1 BCNF 验证<a class="headerlink" href="#411-bcnf" title="Permanent link">&para;</a></h4>
+<p>想要验证一个关系是否属于 BCNF，我们可以检查 <span class="arithmatex">\(F^+\)</span> 中的每一条依赖 <span class="arithmatex">\(\alpha\to\beta\)</span> 是否有 <span class="arithmatex">\(\alpha^+=R\)</span> 。 </p>
+<ul>
+<li>若 <span class="arithmatex">\(F\)</span> 只包含 <span class="arithmatex">\(R\)</span> 中属性时，我们只需要检查 <span class="arithmatex">\(F\)</span> 中的依赖而不用检查 <span class="arithmatex">\(F^+\)</span> 中的每一条依赖。</li>
+</ul>
+<p>当 <span class="arithmatex">\(F\)</span> 含有 <span class="arithmatex">\(R\)</span> 之外的属性时，由于 <span class="arithmatex">\(F^+\)</span> 计算的复杂性，我们提供另一种依靠属性闭包的测试：</p>
+<blockquote>
+<p>对于 <span class="arithmatex">\(R\)</span> 中的每个属性子集 <span class="arithmatex">\(\alpha\)</span>， <span class="arithmatex">\(\alpha^+\)</span> 至少满足以下条件之一：<br />
+1. 不包含 <span class="arithmatex">\(R-\alpha\)</span> 中的属性，即平凡<br />
+2. 包含 <span class="arithmatex">\(R\)</span> 中的所有属性，即超码</p>
+</blockquote>
+<h4 id="412-bcnf">4.1.2 BCNF 分解<a class="headerlink" href="#412-bcnf" title="Permanent link">&para;</a></h4>
+<p>当 <span class="arithmatex">\(R\)</span> 不属于 BCNF 时，我们可以通过无损分解将其分解为若干满足 BCNF 的子关系。</p>
+<p><span class="arithmatex">\(R\)</span> 不属于 BCNF 说明存在 <span class="arithmatex">\(\alpha\to\beta\)</span> 使得 <span class="arithmatex">\(\alpha\)</span> 不是超码，进行分解</p>
+<ul>
+<li><span class="arithmatex">\(R_{1}=\alpha \cup\beta\)</span></li>
+<li><span class="arithmatex">\(R_{2}=R-(\beta-\alpha)\)</span></li>
+</ul>
+<p>即删除依赖项，然后为该依赖涉及的属性单独建立关系。这一分解产生的模式不一定属于 BCNF，我们需要迭代地进行分解直到所有模式属于 BCNF。</p>
+<p>值得注意的是，<span class="arithmatex">\(\alpha\gamma\to\beta\gamma\)</span> 与 <span class="arithmatex">\(\alpha\gamma\to\beta\)</span> 是等价的，可以删除右边的无关属性。因此我们总是可以假设 <span class="arithmatex">\(\alpha\cap\beta=\emptyset\)</span>。</p>
+<h4 id="413-bcnf">4.1.3 BCNF 与 保持依赖<a class="headerlink" href="#413-bcnf" title="Permanent link">&para;</a></h4>
+<p>BCNF 有时无法满足依赖保持。考虑如下模式：<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>R = ABC
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>F = {A-&gt;B, BC-&gt;A}
+</code></pre></div><br />
+由于 A 不是超码，因此 R 不是 BCNF。若将该关系分解为 AB 和 AC，则 <code>BC-&gt;A</code> 无法在单一关系中验证。</p>
+<p>这引出了一种比 BCNF 稍弱的范式：3NF</p>
+<h3 id="42-3nf">4.2 3NF<a class="headerlink" href="#42-3nf" title="Permanent link">&para;</a></h3>
+<p>3NF 对 BCNF 的约束稍作放松，要求 <span class="arithmatex">\(F^+\)</span> 中的每个依赖 <span class="arithmatex">\(\alpha\to\beta\)</span> 均满足以下条件之一：</p>
+<ol>
+<li>平凡函数依赖</li>
+<li><span class="arithmatex">\(\alpha\)</span> 是 <span class="arithmatex">\(R\)</span> 的超码</li>
+<li><span class="arithmatex">\(\beta-\alpha\)</span> 中的每个属性都被包含与 <span class="arithmatex">\(R\)</span> 都一个候选码中</li>
+</ol>
+<h2 id="5">5 多值依赖<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p><strong><em>考试不要求</em></strong></p>
+<p>多值依赖源于多值属性。考虑这样一张表 <span class="arithmatex">\(r(ID,email,phone)\)</span>，一个 ID 可以对应多个邮箱，也是可以对应多个手机号。于是关系中没有任何依赖，这个关系属于 BCNF。但是这个关系将造成大量冗余，这是因为假如一个人有 3 个邮箱和 3 个手机号，那么这张表中必须存储 <span class="arithmatex">\(3\times 3 = 9\)</span> 行，每个邮箱和每个手机号间都得匹配一次。其本质在于这里出现了两个多值属性，它们与 ID 间没有函数依赖，但是存在一种微妙的依赖，这被称为多值依赖，而这两个多值依赖是相互独立的。</p>
+<p>多值依赖的定义就是描述这种多值属性的相互独立性。若属性 B、C 独立地多值依赖于 A，则 A 可以看作近似的主码。当 B、C 多值时，必然同时存在 <span class="arithmatex">\(B_{1}C_{1},B_{1}C_{2},B_{2}C_{1},B_{2}C_{2}\)</span></p>
+<blockquote>
+<p>在关系 <span class="arithmatex">\(r(R)\)</span> 上存在多值依赖 <span class="arithmatex">\(\alpha\to&gt;\beta\)</span> 当且仅当对于 <span class="arithmatex">\(r\)</span> 中的任意元组 <span class="arithmatex">\(t_{1},t_{2}\)</span>，当 <span class="arithmatex">\(t_{1}[\alpha]=t_{2}[\alpha]\)</span> 时，存在 <span class="arithmatex">\(t_{3},t_{4}\)</span> 满足：<br />
+1. <span class="arithmatex">\(t_{1}[\alpha]=t_{2}[\alpha]=t_{3}[\alpha]=t_{4}[\alpha]\)</span><br />
+2. <span class="arithmatex">\(t_{1}[\beta]=t_{3}[\beta],\ t_{2}[\beta]=t_{4}[\beta]\)</span><br />
+3. <span class="arithmatex">\(t_{2}[R-\beta]=t_{3}[R-\beta],\ t_{1}[R-\beta]=t_{4}[R-\beta]\)</span></p>
+</blockquote>
+<p>这一定义看似复杂，实则用多值属性很好理解。</p>
+<p>当 <span class="arithmatex">\(\beta \subseteq\alpha\)</span> 或 <span class="arithmatex">\(\alpha\cup\beta=R\)</span> 时，多值依赖是平凡的。</p>
+<p>函数依赖要求特定的元组不存在于关系中，而多值依赖要求特定的元组存在，因此函数依赖被称为相等产生依赖，多值依赖被称为元组产生依赖。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yourname" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../javascripts/home.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

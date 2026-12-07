@@ -1,0 +1,2420 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A personal cabin for notes, essays and experiments">
+      
+      
+      
+        <link rel="canonical" href="https://notes.ishar.icu/notes/database-concepts/recovery-system/">
+      
+      
+        <link rel="prev" href="../concurrency-control/">
+      
+      
+        <link rel="next" href="../../OOP/oop/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../material/library">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Recovery System - Ishar's Cabin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#recovery-system" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-header__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ishar's Cabin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Recovery System
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue"  aria-label="light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../general/mao-gai/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  通识课
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机图形学
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../database-concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  数据库系统概念
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../OOP/oop/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  面向对象程序设计
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  项目
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-nav__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Ishar's Cabin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通识课
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    通识课
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/mao-gai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    毛概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/ma-yuan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    马原
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机图形学
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机图形学
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentals of Computer Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据库系统概念
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    数据库系统概念
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    章节总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-dbms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to DBMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关系模型 Relation Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intermediate-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intermediate SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entity-relationship-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical-storage-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Storage Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-storage-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query Processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concurrency-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-failure-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Failure Classification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-storage-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Storage Structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-database-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Database Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-log-based-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Log-based Recovery
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 Log-based Recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-log-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Log Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-write-ahead-logging-wal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Write-ahead Logging, WAL 先写日志原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-transaction-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Transaction Commit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 缓冲区管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-redo-undo-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Redo &amp; Undo Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-recovering-from-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Recovering from Failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-recovery-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Recovery Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-fuzzy-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Fuzzy Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-logical-undo-early-lock-releasing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Logical Undo &amp; Early Lock Releasing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-aries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 ARIES 算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5 ARIES 算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 正常运行时
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 恢复时
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面向对象程序设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    面向对象程序设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OOP/oop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-Oriented Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    项目
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    汇编与接口
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    汇编与接口
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/ASaI/project1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Research on Virtual Functions and Dynamic Dispatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-failure-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Failure Classification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-storage-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Storage Structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-database-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Database Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-log-based-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Log-based Recovery
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 Log-based Recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-log-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Log Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-write-ahead-logging-wal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Write-ahead Logging, WAL 先写日志原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-transaction-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Transaction Commit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 缓冲区管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-redo-undo-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Redo &amp; Undo Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-recovering-from-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Recovering from Failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-recovery-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Recovery Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-fuzzy-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Fuzzy Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-logical-undo-early-lock-releasing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Logical Undo &amp; Early Lock Releasing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-aries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 ARIES 算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5 ARIES 算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 正常运行时
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 恢复时
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="recovery-system">Recovery System<a class="headerlink" href="#recovery-system" title="Permanent link">&para;</a></h1>
+<p>恢复系统旨在系统故障后维护数据一致性和事务原子性、持久性。</p>
+<h2 id="1-failure-classification">1 Failure Classification<a class="headerlink" href="#1-failure-classification" title="Permanent link">&para;</a></h2>
+<p>事务的失败可以分为以下几类</p>
+<ul>
+<li>事务故障 Transaction Failure<ul>
+<li>逻辑错误 Logical Errors<ul>
+<li>非法输入、溢出、资源限制</li>
+</ul>
+</li>
+<li>系统错误 System Crash<ul>
+<li>系统进入不良状态，如死锁</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>系统崩溃 System Crash<ul>
+<li>电力故障 Power Failure</li>
+<li>硬件故障 Hardware Failure</li>
+<li>软件故障 Software Failure</li>
+</ul>
+</li>
+<li>磁盘故障 Disk Failure</li>
+</ul>
+<h2 id="2-storage-structure">2 Storage Structure<a class="headerlink" href="#2-storage-structure" title="Permanent link">&para;</a></h2>
+<p>存储器可以分为</p>
+<ul>
+<li>易失性存储 Volatile Storage<ul>
+<li>在系统崩溃中丢失</li>
+</ul>
+</li>
+<li>非易失性存储 Non-volatile Storage<ul>
+<li>在系统崩溃中存活</li>
+<li>仍可能丢失</li>
+</ul>
+</li>
+<li>稳定存储 Stable Storage<ul>
+<li>理想的不会丢失的存储</li>
+<li>通过维护多份非易失存储的拷贝实现</li>
+</ul>
+</li>
+</ul>
+<p>数据以块为单位在内存和磁盘间传输</p>
+<ul>
+<li>物理块 Physical Block ：驻留在磁盘上的块</li>
+<li>缓冲块 Buffer Block ：在内存中的块</li>
+<li>磁盘缓冲区 Disk Buffer ：内存中驻留缓冲块的区域</li>
+</ul>
+<p>定义下述两种在内存和磁盘间移动块的操作：</p>
+<ul>
+<li><code>input(A)</code> : 传送物理块到内存</li>
+<li><code>output(B)</code> : 传送缓冲块到磁盘</li>
+</ul>
+<p><strong>Data Access</strong><br />
+概念上，事务在内存中拥有一个私有工作区，用于保存访问及更新的数据项的拷贝。系统在事务初始化时创建该工作区，在事务终止时删除。事务通过以下形式访问数据：</p>
+<ul>
+<li><code>read(X)</code> : 从内存读取数据到工作区。若内存未命中，则读取物理块至内存。</li>
+<li><code>write(X)</code> : 将工作区变量写到内存。不指明缓冲块写到磁盘的时间。</li>
+</ul>
+<h2 id="3-database-recovery">3 Database Recovery<a class="headerlink" href="#3-database-recovery" title="Permanent link">&para;</a></h2>
+<p>恢复算法由两部分组成</p>
+<ul>
+<li>故障发生前，在正常事务中采取措施，保证存在足够的信息用于恢复</li>
+<li>故障发生后，将数据库内容恢复到某个保证数据一致性和事务原子性、持久性的状态</li>
+</ul>
+<p><strong>数据库修改</strong><br />
+事务对缓冲区或磁盘的写称为数据库修改，对于工作区的修改则不算。</p>
+<ul>
+<li>延迟修改：事务直到提交时都没有修改数据库</li>
+<li>立即修改：事务在活跃时就修改数据库</li>
+</ul>
+<p><strong>并发控制与恢复</strong><br />
+若一个事务读了未提交写，并更早地提交，则该调度是不可恢复的。我们假定不可读未提交写来保证可恢复性，这可以通过严格两阶段封锁实现。</p>
+<p><strong>幂等性</strong><br />
+恢复算法应当具有确定的结果。</p>
+<h2 id="4-log-based-recovery">4 Log-based Recovery<a class="headerlink" href="#4-log-based-recovery" title="Permanent link">&para;</a></h2>
+<p>本节介绍基于日志的恢复算法。</p>
+<h3 id="41-log-records">4.1 Log Records<a class="headerlink" href="#41-log-records" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>日志记录(Log Record)</strong><ul>
+<li>一条日志记录描述一次事务操作，其中最常见的是对数据库的修改。</li>
+</ul>
+</li>
+<li><strong>日志(Log)</strong><ul>
+<li>一份日志是一串日志记录的序列。</li>
+<li>日志应当被存储在稳定存储上，以用于恢复。</li>
+</ul>
+</li>
+<li><strong>更新日志记录(Update Log Record)</strong><ul>
+<li>更新日志记录描述一次事务对数据库的写操作</li>
+<li>用 <span class="arithmatex">\(&lt;T_{i},X_{j},V_{1},V_{2}&gt;\)</span> 表示一条更新记录，其包括以下部分：<ul>
+<li><span class="arithmatex">\(T_{i}\)</span> ：事务标识 </li>
+<li><span class="arithmatex">\(X_{j}\)</span> ：数据项标识 </li>
+<li><span class="arithmatex">\(V_{1}\)</span> ：旧值 </li>
+<li><span class="arithmatex">\(V_{2}\)</span> ：新值</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>其它的日志记录有</p>
+<ul>
+<li><span class="arithmatex">\(&lt;T_{i}\ commit&gt;\)</span> : 提交</li>
+<li><span class="arithmatex">\(&lt;T_{i}\ abort&gt;\)</span> : 中止</li>
+</ul>
+<h3 id="42-write-ahead-logging-wal">4.2 Write-ahead Logging, WAL 先写日志原则<a class="headerlink" href="#42-write-ahead-logging-wal" title="Permanent link">&para;</a></h3>
+<p>所有的事务写操作都应当先创建日志，并在日志移动到稳定存储上后才执行。这样未执行的操作可以重做，已执行的操作可以回滚。</p>
+<h3 id="43-transaction-commit">4.3 Transaction Commit<a class="headerlink" href="#43-transaction-commit" title="Permanent link">&para;</a></h3>
+<p>当事务的所有日志，直到 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span> ，都被写到稳定存储上后，就可以称事务是已提交的。此时系统已经有足够的信息来保证系统崩溃后，该事务的更新都能被重做。<br />
+此时写操作可能还没有被完全持久化到磁盘，而是停留在内存中。</p>
+<h3 id="44">4.4 缓冲区管理<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<p><strong>日志记录缓冲</strong><br />
+日志记录会先存储在内存中的缓冲区，并在缓冲区满或 Log Force 时被写到稳定存储上</p>
+<ul>
+<li>Log Force 操作 : 强制将事务的日志记录输出到稳定存储。</li>
+</ul>
+<p>我们有如下规则</p>
+<ul>
+<li>在 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span> 被输出到稳定存储后，事务 <span class="arithmatex">\(T\)</span> 进入提交状态</li>
+<li>在 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span> 被输出到稳定存储前，事务 <span class="arithmatex">\(T\)</span> 的其它日志记录必须全部被输出到稳定存储</li>
+<li><strong>WAL</strong> : 在缓冲块输出到磁盘前，与脏数据有关的日志必须先被输出到稳定存储。</li>
+</ul>
+<p><strong>Group Commit 组提交</strong><br />
+提交事务需要将日志强制写到磁盘，如果事务频繁提交，这会导致频繁的磁盘 I/O 开销。一种优化方式是等待几个事务完成，一同提交，此时这些事务的日志被一起写入稳定存储。这被称为组提交。</p>
+<ul>
+<li>组提交减少了写日志的开销，但是会导致提交稍有延迟</li>
+<li>提交速率低时，这种开销是不值当的</li>
+<li>但提交速率高时，这使得提交总延迟减少</li>
+</ul>
+<p><strong>缓冲输出策略</strong><br />
+根据脏页被写到磁盘上的时间，可以有不同的策略</p>
+<ul>
+<li>No-force Policy 非强制策略：事务提交时，相关脏页无需被输出到磁盘上</li>
+<li>Force Policy 强制策略：事务提交时，相关脏页必须被输出到磁盘上</li>
+<li>Steal Policy 抢占策略：活跃事务的脏页可以被输出到磁盘上</li>
+<li>No-steal Policy非抢占策略：活跃事务的脏页不能被输出到磁盘上</li>
+</ul>
+<p>在 Force/No-force ，Steal/No-steal 中选择可以组成缓冲区的一种策略，其选择是在运行时(run-time)效率和恢复效率之间的平衡。</p>
+<ul>
+<li>No-force &amp; Steal 运行时效率高，恢复效率低</li>
+<li>Force &amp; No-steal 运行时效率低，恢复效率高</li>
+</ul>
+<p>大多数数据库都选择 No-force + Steal 策略。</p>
+<h3 id="45-redo-undo-operations">4.5 Redo &amp; Undo Operations<a class="headerlink" href="#45-redo-undo-operations" title="Permanent link">&para;</a></h3>
+<p><strong>Redo 重做</strong><br />
+重做指依照事务日志，依次重新执行事务的全部指令。</p>
+<ul>
+<li>从 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> 执行到 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span></li>
+<li>对于每条更新日志记录，将数据置为新值。</li>
+<li>重做往往扫描全部日志逐个重做，而不是对每个事务单独重做，这是因为不同事务间指令的顺序也是重要的。</li>
+</ul>
+<p><strong>Undo 撤销</strong><br />
+撤销指依照事务日志，逆序执行事务指令的逆</p>
+<ul>
+<li>对于每条更新日志记录，将数据置为旧值</li>
+<li>每一次撤销 <span class="arithmatex">\(&lt;T,X,V_{1},V_{2}&gt;\)</span> 都写日志 <span class="arithmatex">\(&lt;T,X,V_{1}&gt;\)</span> ，这被称为补偿日志</li>
+<li>遇到 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> 后，写补偿日志 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> 并完成该事务的撤销</li>
+<li>执行撤销的顺序也是重要的<ul>
+<li>对于正常事务回滚，对事务单独撤销</li>
+<li>对于崩溃事务恢复，从日志尾逆向遍历进行撤销，不对事务单独撤销</li>
+</ul>
+</li>
+</ul>
+<h3 id="46-recovering-from-failures">4.6 Recovering from Failures<a class="headerlink" href="#46-recovering-from-failures" title="Permanent link">&para;</a></h3>
+<p>当系统崩溃时</p>
+<ul>
+<li>若日志中，事务开始而没有终止，则需要撤销</li>
+<li>若日志中，事务开始且已经终止，则需要重做</li>
+</ul>
+<p>这里开始代表包含 <span class="arithmatex">\(&lt;T\ start&gt;\)</span><br />
+终止代表包含 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span> 或 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span></p>
+<p><strong>Repeating History</strong><br />
+对于崩溃前中止的事务，即日志中包含 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> 的事务，我们在恢复中重做该事务的正常执行指令和补偿指令，即使这意味着什么都没做。虽然这很浪费，但是这使得重做是对日志文件的顺序遍历，简化了恢复流程。</p>
+<h3 id="47-checkpoint">4.7 Checkpoint<a class="headerlink" href="#47-checkpoint" title="Permanent link">&para;</a></h3>
+<p>日志文件会随着系统运行不断累积，这一方面导致恢复的耗时，另一方面重做已经回滚的事务是冗余的。检查点旨在使恢复可以从该点开始进行，而不需要考虑全部的日志文件，于是过时的日志文件可以被清理，且减少了冗余的操作。</p>
+<p><strong>ATT</strong><br />
+检查点以列表形式存储此刻还活跃的事务，称为活跃事务列表（Active Transaction Table, ATT）。</p>
+<p>检查点的执行过程如下：</p>
+<ol>
+<li>将内存中的日志写到稳定存储中</li>
+<li>将脏页写到磁盘上</li>
+<li>记录此时活跃事务列表 <span class="arithmatex">\(L\)</span></li>
+<li>写日志 <span class="arithmatex">\(&lt;checkpoint\ L&gt;\)</span></li>
+</ol>
+<p>检查点执行过程中，中断所有事务执行。</p>
+<p>系统奔溃后，找到最后一个检查点，我们只需要考虑检查点的活跃事务列表，和检查点后开始的事务，记这一事务集合为 <span class="arithmatex">\(T\)</span></p>
+<ul>
+<li>检查点前已经终止的事务不再被考虑，它们的数据已经被持久化到磁盘上</li>
+<li>被考虑的事务集合 <span class="arithmatex">\(T\)</span> 中<ul>
+<li>若只有开始没有终止，则撤销</li>
+<li>若有开始且有终止，则重做</li>
+</ul>
+</li>
+</ul>
+<p>注意，为了找出事务集合 <span class="arithmatex">\(T\)</span> ，只需从检查点开始向后遍历，而不需要考虑此前的日志。</p>
+<p>检查点前的日志记录可能也被需要。</p>
+<ul>
+<li>在撤销检查点的活跃事务列表中的事务时，需要回溯检查点前的日志记录。</li>
+<li>需要考虑的最早日志记录是检查点活跃事务列表中的事务的最早的开始日志记录 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> 。</li>
+<li>此前的日志记录可以被删除。</li>
+</ul>
+<h3 id="48-recovery-algorithm">4.8 Recovery Algorithm<a class="headerlink" href="#48-recovery-algorithm" title="Permanent link">&para;</a></h3>
+<p>通过前面讲述的概念，可以完成恢复算法。</p>
+<p><strong>Logging</strong><br />
+在系统正常运行时，写事务日志记录</p>
+<ul>
+<li>事务开始时，日志记录 <span class="arithmatex">\(&lt;T\ start&gt;\)</span></li>
+<li>每一次写操作，日志记录 <span class="arithmatex">\(&lt;T,X,V_{1},V_{2}&gt;\)</span></li>
+<li>事务提交时，日志记录 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span></li>
+</ul>
+<p><strong>Rollback</strong><br />
+在系统正常运行时，事务可能出现回滚</p>
+<ul>
+<li>逆序遍历日志</li>
+<li>遇到 <span class="arithmatex">\(T\)</span> 的日志记录时，撤销该记录，并写补偿记录</li>
+<li>遇到 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> 时，写补偿记录 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> ，并结束回滚</li>
+</ul>
+<p><strong>Recovery</strong><br />
+崩溃后，恢复分为两个阶段</p>
+<ul>
+<li>Redo Phase：重做所有日志记录<ul>
+<li>找到最后一个检查点 <span class="arithmatex">\(&lt;checkpoint\ L&gt;\)</span> ，初始化 undo-list 为 <span class="arithmatex">\(L\)</span></li>
+<li>从检查点向后遍历<ul>
+<li>依次 redo 每一条记录，包括正常记录和补偿记录</li>
+<li>遇到 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> 时，将事务加入 undo-list</li>
+<li>遇到 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> 或 <span class="arithmatex">\(&lt;T\ commit&gt;\)</span> 时，将事务移出 undo-list</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Undo Phase：撤销需要撤销的事务<ul>
+<li>从日志结尾逆向遍历<ul>
+<li>若记录属于 undo-list 中的事务<ul>
+<li>若是更新日志记录，则撤销，并写补偿记录</li>
+<li>若是 <span class="arithmatex">\(&lt;T\ start&gt;\)</span> ，则写补偿记录 <span class="arithmatex">\(&lt;T\ abort&gt;\)</span> ，并从 undo-list 中删除事务</li>
+</ul>
+</li>
+<li>遍历直到 undo-list 为空</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>此后，回归正常执行。<br />
+<img alt="Pasted image 20260617205230" src="../attachments/Pasted%20image%2020260617205230.png" /></p>
+<h3 id="49-fuzzy-checkpoint">4.9 Fuzzy Checkpoint<a class="headerlink" href="#49-fuzzy-checkpoint" title="Permanent link">&para;</a></h3>
+<p>前文所述的检查点技术需要中止所有事务执行来输出日志和脏页，这被称为 <strong>Sharp Checkpoint</strong> 。 <strong>模糊检查点技术(Fuzzy Checkpoint)</strong> 允许在创建检查点期间不中断事务的执行，从而提高效率。</p>
+<p>流程如下：</p>
+<ol>
+<li>中断事务的执行</li>
+<li>写检查点日志记录 <span class="arithmatex">\(&lt;checkpoint\ L&gt;\)</span> ，并将缓冲区日志输出到稳定存储</li>
+<li>记录所有脏页</li>
+<li>允许事务继续执行</li>
+<li>将脏页输出到磁盘上</li>
+<li>修改 <code>last_checkpoint</code> 指针指向这个检查点</li>
+</ol>
+<p>几个注意点：</p>
+<ul>
+<li><strong>Last Checkpoint</strong> ：由于模糊检查点的创建中，输出脏页需要持续一段时间，在输出完成前，这个检查点都不能用于恢复，因此用 <code>last_checkpoint</code> 指针指向上一个检查点作为最后有效检查点，常称完全检查点。在该检查点的脏页输出完成后，该检查点成为完全检查点。</li>
+<li>脏页被输出到磁盘的过程中，不允许被写</li>
+<li>依然需要先写日志原则</li>
+</ul>
+<blockquote>
+<p>值得一提的是教材中所述的这种检查点技术又称 Semi Fuzzy Checkpoint ，仍然短暂的中止了事务执行。更为激进的，也更为广泛采用的是 Fully Fuzzy Checkpoint 我们将在下一节 ARIES 中介绍。</p>
+</blockquote>
+<h3 id="410-logical-undo-early-lock-releasing">4.10 Logical Undo &amp; Early Lock Releasing<a class="headerlink" href="#410-logical-undo-early-lock-releasing" title="Permanent link">&para;</a></h3>
+<p>日志记录按照记录形式可以分为物理日志记录和逻辑日志记录：</p>
+<ul>
+<li><strong>物理日志记录(Physical Log Record)</strong><ul>
+<li>记录物理数据的变更，例如具体的 Tuple Offset、新值、旧值等信息</li>
+</ul>
+</li>
+<li>**逻辑日志记录（Logical Log Record）<ul>
+<li>记录操作逻辑，例如加减法、过滤条件</li>
+</ul>
+</li>
+</ul>
+<p>考虑这样一种情形，一项表插入操作使得 B+ 树索引中插入一条索引记录，引发分裂，这将导致其它事务的物理日志记录中记录的 B+ 树 Page 信息失效。一种策略是事务持有该 Index Page 的锁，直到事务提交才释放，保证该 Index Page 不会分裂。但一个明显的缺点是许多事务都要竞争 Root Page 的锁，导致并发效率低下。</p>
+<p>逻辑日志记录则可以避免这一问题。因此通常采用逻辑日志记录 + 物理 Latch。</p>
+<h2 id="5-aries">5 ARIES 算法<a class="headerlink" href="#5-aries" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 正常运行时<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<ul>
+<li>WAL：采用先写日志原则</li>
+<li>STEAL：允许未提交事务输出脏页</li>
+<li>NO-FORCE：允许提交事务不输出脏页</li>
+</ul>
+<p><strong>Log Record</strong><br />
+ARIES 中，一条日志记录的结构如下：</p>
+<ul>
+<li>Log Sequence Number, LSN ：日志记录的唯一性编号</li>
+<li>TxnID：日志所属的事务</li>
+<li>PrevLSN：指向日志所属的事务的上一条日志</li>
+<li>RedoInfo</li>
+<li>UndoInfo</li>
+</ul>
+<p><strong>Compensate Log Record, CLR</strong><br />
+补偿记录结构如下：</p>
+<ul>
+<li>LSN</li>
+<li>TxnID</li>
+<li>UndoNextLSN：指向下一条要 undo 的记录</li>
+<li>RedoInfo</li>
+</ul>
+<p>当一条日志记录被 Undo 时，写补偿记录 CLR。在 ARIES 中，CLR 会被 Redo 但不会被 Undo，因此又称 Redo-Only Log Record。在 Redo Phase 结束后，由于 CLR 被 redo ，事务会处于半回滚状态，此时通过 UndoNextLSN 找到下一条需要 undo 的记录来继续 undo。<br />
+这一设计使得 ARIES 支持 <strong>部分回滚(Partial Rollback)</strong> 。</p>
+<p><strong>PageLSN</strong><br />
+每个 Page，无论驻留在磁盘还是内存中，记录的最后一次修改本 Page 的日志记录 LSN</p>
+<ul>
+<li>一份 Page 在磁盘和内存中的两个版本可能拥有不同的 PageLSN，且内存 PageLSN 不小于磁盘 PageLSN</li>
+<li>在内存 Page 输出到磁盘时，磁盘 Page 更新其 PageLSN</li>
+</ul>
+<p><strong>活跃事务列表(Active Transaction Table, ATT)</strong> </p>
+<ul>
+<li><code>TxnID</code> ：事务 ID </li>
+<li><code>LastLSN</code> ：事务的最后一条日志记录编号 </li>
+</ul>
+<p><strong>脏页表(Dirty Page Table, DPT)</strong><br />
+脏页表维护当前时刻的脏页ID，以及影响脏页的日志 LSN。具体的，DPT 结构如下：</p>
+<ul>
+<li>PageID：脏页</li>
+<li>PageLSN：脏页的最后一次修改</li>
+<li>RecLSN：被输出后，脏页的第一次修改，即使该页变脏的记录LSN</li>
+</ul>
+<p>通过维护 RecLSN，系统在 redo 时可以忽略写该页但是 LSN 早于 RecLSN 的记录，因为它们已经被输出。</p>
+<p><strong>Fully Fuzzy Checkpoint</strong><br />
+ARIES 中采用的是 Fully Fuzzy Checkpoint 技术，其完全不中止事务：</p>
+<ol>
+<li>写检查点开始日志记录 <span class="arithmatex">\(&lt;start\ checkpoint&gt;\)</span> </li>
+<li>记录活跃事务列表和脏页表</li>
+<li>写检查点结束日志记录 <span class="arithmatex">\(&lt;end\ checkpoint&gt;\)</span> ，这一记录包含 AAT 和 DPT</li>
+<li>输出日志到稳定存储上</li>
+<li>修改 <code>master_record</code> 指向这个检查点的开始</li>
+</ol>
+<p>需要与半模糊检查点区分的是：</p>
+<ul>
+<li>Semi-Fuzzy 中，记录的脏页并不会以脏页表形式存储到检查点中，而是被用于验证脏页是否被完全输出到磁盘上，当完全输出后，该检查点成为 <code>last_checkpoint</code> ，其功能便完全等价于 Fully Checkpoint 中的检查点，恢复流程也与 Fully Checkpoint 完全相同。</li>
+<li>而 Fully-Fuzzy 中，检查点保存此刻的脏页表，并且通过 Analysis 流程完善脏页表，这使得在检查点输出脏页变得不再必要，因为脏页可以在恢复中被重新审计。Analysis 流程和脏页表是 Sharp Checkpoint 和 Semi-Fuzzy 所没有的。</li>
+</ul>
+<h3 id="52">5.2 恢复时<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<p>恢复可以分为三个阶段：</p>
+<ol>
+<li>Analysis Phase</li>
+<li>Redo Phase</li>
+<li>Undo Phase</li>
+</ol>
+<p><strong>Analysis Phase</strong></p>
+<ol>
+<li>根据 <code>master_record</code> 找到检查点</li>
+<li>初始化 DPT 和 ATT 为检查点记录的 DPT 和 ATT，初始化 RedoLSN 为 DPT 中最小的 RecLSN</li>
+<li>从检查点开始向下遍历记录<ul>
+<li>维护 DPT <ul>
+<li>若有不在 DPT 中的页被修改，则加入</li>
+</ul>
+</li>
+<li>维护 ATT<ul>
+<li>若 ATT 中的事务 Commit 或 Abort ，则移除</li>
+<li>若有不在 ATT 中的事务 Begin ，则加入</li>
+<li>若遇到 CLR ，则维护 LastLSN 为 CLR 的 UndoNextLSN</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<p><strong>Redo Phase</strong></p>
+<ol>
+<li>根据 RedoLSN 找到第一条需要 redo 的记录</li>
+<li>向下遍历记录，依次判断：<ul>
+<li>若记录影响的 Page 不在 DPT 中，则不 redo</li>
+<li>若记录 LSN 不超过 RecLSN ，则记录在检查点前落盘，不 redo</li>
+<li>若记录 LSN 不超过磁盘上的 PageLSN，则记录已落盘，不 redo</li>
+</ul>
+</li>
+</ol>
+<p><strong>Undo Phase</strong></p>
+<ol>
+<li>根据 ATT 中的最小 LastLSN 确定 Undo 开始位置</li>
+<li>向上遍历记录<ul>
+<li>若记录的事务在 ATT 中，undo 并写 CLR</li>
+<li>若遇到 begin ，写 Abort CLR 并在 ATT 中移除该事务</li>
+<li>直到 ATT 为空</li>
+</ul>
+</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yourname" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../javascripts/home.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

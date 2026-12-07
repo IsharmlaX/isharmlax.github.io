@@ -1,0 +1,2111 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A personal cabin for notes, essays and experiments">
+      
+      
+      
+        <link rel="canonical" href="https://notes.ishar.icu/notes/database-concepts/entity-relationship-model/">
+      
+      
+        <link rel="prev" href="../advanced-sql/">
+      
+      
+        <link rel="next" href="../relational-database-design/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../material/library">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Entity-relationship Model - Ishar's Cabin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#entity-relationship-model" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-header__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ishar's Cabin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Entity-relationship Model
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue"  aria-label="light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../general/mao-gai/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  通识课
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机图形学
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../database-concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  数据库系统概念
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../OOP/oop/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  面向对象程序设计
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  项目
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-nav__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Ishar's Cabin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通识课
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    通识课
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/mao-gai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    毛概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/ma-yuan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    马原
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机图形学
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机图形学
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentals of Computer Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据库系统概念
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    数据库系统概念
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    章节总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-dbms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to DBMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关系模型 Relation Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intermediate-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intermediate SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-database-disign-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Database Disign Process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-er-modeling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 ER Modeling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-complex-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Complex Attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-cardinality-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Cardinality Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-weak-entity-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 Weak Entity Sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-reduction-to-relational-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 Reduction to Relational Schemas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 Reduction to Relational Schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-representing-relationship-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Representing Relationship Sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-composite-and-multivalued-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Composite and Multivalued Attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-disign-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 Disign Issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-extended-er-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8 Extended ER Features
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical-storage-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Storage Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-storage-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query Processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concurrency-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recovery-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面向对象程序设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    面向对象程序设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OOP/oop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-Oriented Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    项目
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    汇编与接口
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    汇编与接口
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/ASaI/project1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Research on Virtual Functions and Dynamic Dispatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-database-disign-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Database Disign Process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-er-modeling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 ER Modeling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-complex-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Complex Attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-cardinality-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Cardinality Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-weak-entity-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 Weak Entity Sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-reduction-to-relational-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 Reduction to Relational Schemas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 Reduction to Relational Schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-representing-relationship-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Representing Relationship Sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-composite-and-multivalued-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Composite and Multivalued Attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-disign-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 Disign Issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-extended-er-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8 Extended ER Features
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="entity-relationship-model">Entity-relationship Model<a class="headerlink" href="#entity-relationship-model" title="Permanent link">&para;</a></h1>
+<p>本章介绍如何从实际问题出发设计数据库模式</p>
+<h2 id="1-database-disign-process">1 Database Disign Process<a class="headerlink" href="#1-database-disign-process" title="Permanent link">&para;</a></h2>
+<p>数据库设计可以分为以下几个步骤：</p>
+<ol>
+<li>Requirement Specification：需求分析</li>
+<li>Conceptual Design：概念模式设计<ul>
+<li>将需求转化为概念模式，绘制 ER 图</li>
+<li>指出功能需求，即可能对数据进行的操作</li>
+</ul>
+</li>
+<li>Logical Design：逻辑模式设计<ul>
+<li>将概念模式转化为关系模型</li>
+</ul>
+</li>
+<li>Physical Design：物理模式设计</li>
+</ol>
+<p>设计中会出现的问题：</p>
+<ul>
+<li><strong>冗余</strong>：同一个信息可能被重复存储多次，这既造成空间的损耗，也使得修改时容易导致不一致性</li>
+<li><strong>不完整</strong>：不完整的设计使得某些逻辑无法建模</li>
+</ul>
+<h2 id="2-er-modeling">2 ER Modeling<a class="headerlink" href="#2-er-modeling" title="Permanent link">&para;</a></h2>
+<p><img alt="Pasted image 20260407133750" src="../attachments/Pasted%20image%2020260407133750.png" /></p>
+<p>ER模型通过实体和联系来建模</p>
+<ul>
+<li><strong>实体(Entities)</strong> ：一个实际存在的、可以唯一区分的对象<ul>
+<li><strong>属性(Attributes)</strong> ：实体有特定的属性</li>
+<li><strong>实体集(Entity Set)</strong> ：实体集是若干具有相同属性的实体的集合<ul>
+<li>我们通常用术语“实体集”描述一类抽象的实体</li>
+<li>而用术语 “实体集的外延(extension)” 描述一个具体的实体集实例</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>联系(Relationship)</strong> ：实体间存在的联系，用一个数学关系来表示<ul>
+<li><strong>联系集(Relationship Set)</strong> ：联系集是相同类型的联系的集合。形式化的，联系集是若干个实体集上的数学关系 </li>
+</ul>
+</li>
+</ul>
+<div class="arithmatex">\[
+R=\{ (e_{1},e_{2},\dots,e_{n}) |\ e_{i}\in E_{i} \}
+\]</div>
+<ul>
+<li><strong>参与(Participant)</strong> ：若联系 <span class="arithmatex">\(R\)</span> 定义在 <span class="arithmatex">\(E_{i}\)</span> 上，称实体集 <span class="arithmatex">\(E_{i}\)</span> 参与联系 <span class="arithmatex">\(R\)</span></li>
+<li><strong>角色(Role)</strong> ：实体集在联系中扮演的功能称为角色<ul>
+<li>角色代表了联系的现实意义</li>
+<li>由于联系中的实体集通常互异，因此角色可以不被显式指定</li>
+</ul>
+</li>
+<li><strong>递归联系(Recursive Relationship)</strong> ：同一个实体集参与多次的联系集称为递归联系集<ul>
+<li>递归联系集通常需要显式指定参与实体集的角色</li>
+<li>例如联系集 <code>朋友</code> 建立在 <code>学生</code> 和 <code>学生</code> 之间，</li>
+</ul>
+</li>
+<li><strong>度(Degree)</strong> ：参与联系集的实体集数目称为联系集的度<ul>
+<li>重复联系集以重数记</li>
+</ul>
+</li>
+<li><strong>描述性属性(Descriptive Attributes)</strong> ：联系集具有的属性称为描述性属性，用于描述联系</li>
+</ul>
+<blockquote>
+<p>E.g. 一个特定的学生为一个实体，所有的学生构成一个实体集，每个学生实体拥有 ID、姓名等属性。学生实体与课程实体间具有“学生上这门课”的关系。</p>
+</blockquote>
+<p><strong>绘制 ER 图</strong></p>
+<ul>
+<li>每一个实体集在 ER 图中用一个矩形方框表示<ul>
+<li>头部是实体类型名，身部是实体的各个属性名</li>
+<li>用下划线表示主键</li>
+</ul>
+</li>
+<li>每一个联系集在 ER 图中用一个棱形框表示<ul>
+<li>棱形框两侧通过线段连至实体集，代表联系集所关联的实体集</li>
+<li>连线有不同类型，我们会在后面讲解</li>
+</ul>
+</li>
+<li>一个关系允许关联多次同一个实体集，此时需要指明角色</li>
+<li>联系可以具有描述性属性，从联系集的菱形框用虚线连出一个矩形框表示</li>
+<li>为方便绘制，一个实体集可以在ER图中出现多次<ul>
+<li>只有第一次出现时需要标注属性，其他可以只写实体集名</li>
+</ul>
+</li>
+<li>联系集只能在ER图中出现一次</li>
+</ul>
+<blockquote>
+<p>一个联系集允许关联多个实体集，但二元联系是最常见的，本章后续只考虑二元联系。</p>
+</blockquote>
+<h2 id="3-complex-attributes">3 Complex Attributes<a class="headerlink" href="#3-complex-attributes" title="Permanent link">&para;</a></h2>
+<p><strong>简单属性(Simple Attributes)</strong> 指那些最小不可再分的属性，其它的属性称为复杂属性。</p>
+<p>有以下复杂属性：</p>
+<ul>
+<li><strong>复合属性(Composite Attribute)</strong> ：属性嵌套<ul>
+<li>例如 <code>name</code> 可以拆分为 <code>first_name</code> 和 <code>second_name</code></li>
+</ul>
+</li>
+<li><strong>多值属性(Multivalued Attributes)</strong> ：具有多个值的属性<ul>
+<li>例如一个 <code>person</code> 可以有多个 <code>phone_number</code> </li>
+</ul>
+</li>
+<li><strong>派生属性(Derived Attributes)</strong> ：可以从其它属性或值中计算得到的属性<ul>
+<li>例如 <code>age</code> 可以从 <code>birth_date</code> 和 <code>date</code> 得到</li>
+</ul>
+</li>
+</ul>
+<p><strong>空值的语义</strong><br />
+实体的属性取空值(null) 时，可以有两种含义：</p>
+<ul>
+<li>缺失(Absent) ：该值暂未得知</li>
+<li>未知(Unknown) ：该值可能不存在</li>
+</ul>
+<h2 id="4-cardinality-constraints">4 Cardinality Constraints<a class="headerlink" href="#4-cardinality-constraints" title="Permanent link">&para;</a></h2>
+<p>联系与关联的实体集间存在映射基数约束(Mapping Cardinality Constrains) ，用于约束实体集在联系中的参与情况。</p>
+<p><strong>上限约束</strong><br />
+考虑参与联系的元组上限，可以区分出以下四种映射：</p>
+<ul>
+<li>One to one ：左侧元组至多联系右侧一个，右侧元组至多联系左侧一个</li>
+<li>One to many ：左侧元组可以联系右侧多个，右侧元组至多联系左侧一个<ul>
+<li>即限制右侧元组参与上限为一</li>
+</ul>
+</li>
+<li>Many to one ：右侧元组可以联系左侧多个，左侧元组至多联系右侧一个<ul>
+<li>即限制左侧元组参与上限为一</li>
+</ul>
+</li>
+<li>Many to Many ：左侧元组可以联系右侧任意个，右侧元组可以联系左侧任意个</li>
+</ul>
+<p>应当注意这里 1:n 关系中，1 侧是不受限制的那一方，n 侧是受限制的那一方。</p>
+<p><strong>下限约束</strong><br />
+考虑参与联系的元组下限，可以区分出以下两种情况：</p>
+<ul>
+<li>全部参与(Total) ：实体集中的所有实体均参与联系</li>
+<li>部分参与(Partial) ：实体集中的实体部分参与联系</li>
+</ul>
+<p>从以上约束可以归纳出以下两种约束（笔者自己想的，非正式）</p>
+<ul>
+<li><strong>满约束（下限约束）</strong>：该实体集中的实体在联系中至少出现一次<ul>
+<li>全部参与的实体集受满约束</li>
+</ul>
+</li>
+<li><strong>单约束（上限约束）</strong>：该实体集中的实体在联系中至多出现一次<ul>
+<li>在 1:n 映射中，n 侧受单约束</li>
+</ul>
+</li>
+</ul>
+<p>在考虑映射基数时，可以通过考虑是<mark>上限约束还是下限约束</mark>来区分。</p>
+<p><strong>绘制 ER 图</strong><br />
+在ER图中，联系集与实体集间的连线类型反映了约束</p>
+<ul>
+<li>单实线：最普通，无约束</li>
+<li>箭头<ul>
+<li>在 1:n 上限约束中，"1" 侧用箭头</li>
+<li>在 1:1 上限约束中，两侧都用箭头</li>
+</ul>
+</li>
+<li>双线：双线关联的实体集受满约束</li>
+<li>注意<ul>
+<li><mark>在 1:n 映射中，受到单约束的是 “n” 侧，用箭头的是 “1” 侧</mark></li>
+<li>注意 ER 图的画法有很多，不一定以箭头和双线形态表示</li>
+</ul>
+</li>
+</ul>
+<h2 id="5-weak-entity-sets">5 Weak Entity Sets<a class="headerlink" href="#5-weak-entity-sets" title="Permanent link">&para;</a></h2>
+<p><strong>弱实体集(Weak Entity Sets)</strong> 是没有主键的实体集。与之相对的，有主键的实体集被称为强实体集(Strong Entity Sets) 。当我们说 “实体集” 时，通常默认为强实体集。</p>
+<p>虽然弱实体集没有主键，但是可以有 <strong>分辨符(Discriminator / Partial Key)</strong> 。单独有分辨符无法标识弱实体集，因此弱实体集必须依赖于一个强实体集，被依赖的实体集被称为 <strong>标识性实体集(Identifying Entity Set)</strong> 。标识性实体集的主键与弱实体集的分辨符共同构成弱实体集的主键。弱实体集与标识性实体集间的依赖关系通过联系表示，这一联系被称为 <strong>标识性联系(Identifying Relationship)</strong> 。</p>
+<p><strong>一些观察</strong></p>
+<ul>
+<li>在标识性联系中，弱实体集必然受满约束，强实体集必然受单约束，这是其依赖本质。</li>
+<li>标识性实体集的主键不被显式存储在弱实体集中，而是通过标识性联系连接。若将标识性实体集的主键添加到弱实体集中，则该弱实体集转化为强实体集。但此时标识性联系就冗余了。</li>
+</ul>
+<p><strong>绘制 ER 图</strong><br />
+弱实体集的框与强实体集并无不同。我们使用虚下划线来指示弱实体的分辨符，使用双线棱形框表示标识性关系。<br />
+<img alt="Pasted image 20260407144749" src="../attachments/Pasted%20image%2020260407144749.png" /></p>
+<h2 id="6-reduction-to-relational-schemas">6 Reduction to Relational Schemas<a class="headerlink" href="#6-reduction-to-relational-schemas" title="Permanent link">&para;</a></h2>
+<p>在概念设计中得到 ER 模型后，需要转化为逻辑设计中的关系模式。</p>
+<h3 id="61-representing-relationship-sets">6.1 Representing Relationship Sets<a class="headerlink" href="#61-representing-relationship-sets" title="Permanent link">&para;</a></h3>
+<p>ER 设计中的实体集显然可以转化为数据库逻辑设计中的一个关系，但是联系集呢？</p>
+<p>在逻辑设计中表示联系集有两种方法：</p>
+<ul>
+<li>为联系集建立一个关系，联系关联的实体集的主键作为关系的主键<ul>
+<li>对任意情形适用</li>
+</ul>
+</li>
+<li>将一个实体集的主键放到另一个实体集中<ul>
+<li>若联系关联的一个实体集存在满约束，则可以采取此方法</li>
+<li>在满约束实体集中添加另一实体集的主键作为外键，并设置非空约束</li>
+</ul>
+</li>
+</ul>
+<h3 id="62-composite-and-multivalued-attributes">6.2 Composite and Multivalued Attributes<a class="headerlink" href="#62-composite-and-multivalued-attributes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>复合属性需要被展开<ul>
+<li>例如 <code>name</code> 被展开为 <code>first_name, second_name</code></li>
+</ul>
+</li>
+<li>多值属性需要建立一个关系来记录<ul>
+<li>例如一张表中记录 <code>phone_number_id</code> ，另一张表记录 <code>(phone_number_id, phone_number)</code> 。<ul>
+<li>第二张表中 <code>phone_number_id</code> 需要是外键，引用主表</li>
+<li>第二张表中主键是 <code>(phone_number_id, phone_number)</code> </li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="7-disign-issues">7 Disign Issues<a class="headerlink" href="#7-disign-issues" title="Permanent link">&para;</a></h2>
+<ol>
+<li>尽量避免实体集中冗余的属性，若一个实体中的属性是关联的另一个实体的，则该属性是冗余的</li>
+</ol>
+<p><img alt="Pasted image 20260407153324" src="../attachments/Pasted%20image%2020260407153324.png" /></p>
+<ol>
+<li>联系的描述性属性通常被转化为关联的实体的属性</li>
+<li>多元关系通常被转化为二元关系</li>
+</ol>
+<p><img alt="Pasted image 20260407153208" src="../attachments/Pasted%20image%2020260407153208.png" /></p>
+<ul>
+<li>ER Design Desicions<ul>
+<li>使用关系集还是实体集来表示对象</li>
+<li>使用二元关系还是三元关系</li>
+<li>使用强实体还是弱实体</li>
+</ul>
+</li>
+</ul>
+<h2 id="8-extended-er-features">8 Extended ER Features<a class="headerlink" href="#8-extended-er-features" title="Permanent link">&para;</a></h2>
+<p>ER 图可以表示类的派生与泛化</p>
+<ul>
+<li>Specialization：父类派生子类</li>
+<li>Generalization：子类泛化父类</li>
+</ul>
+<p><img alt="Pasted image 20260407153746" src="../attachments/Pasted%20image%2020260407153746.png" /></p>
+<ul>
+<li>派生交<ul>
+<li>Disjoint：父类的实体只能属于一个子类</li>
+<li>Overlapping：父类的实体可以同时属于多个子类</li>
+</ul>
+</li>
+<li>完全性约束<ul>
+<li>Total：父类的实体必须出现在底层子类中</li>
+<li>Partial：父类的实体不必出现在底层子类中</li>
+</ul>
+</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yourname" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../javascripts/home.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

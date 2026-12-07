@@ -1,0 +1,2356 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A personal cabin for notes, essays and experiments">
+      
+      
+      
+        <link rel="canonical" href="https://notes.ishar.icu/notes/database-concepts/concurrency-control/">
+      
+      
+        <link rel="prev" href="../transactions/">
+      
+      
+        <link rel="next" href="../recovery-system/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../material/library">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Concurrency Control - Ishar's Cabin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#concurrency-control" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-header__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ishar's Cabin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Concurrency Control
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue"  aria-label="light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../general/mao-gai/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  通识课
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机图形学
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../database-concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  数据库系统概念
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../OOP/oop/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  面向对象程序设计
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  项目
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-nav__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Ishar's Cabin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通识课
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    通识课
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/mao-gai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    毛概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/ma-yuan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    马原
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机图形学
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机图形学
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentals of Computer Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据库系统概念
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    数据库系统概念
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    章节总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-dbms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to DBMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关系模型 Relation Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intermediate-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intermediate SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entity-relationship-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical-storage-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Storage Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-storage-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query Processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-lock-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Lock-based Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Lock-based Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-lock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Lock
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-the-two-phase-locking-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 The Two-Phase Locking Protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-implementation-of-locking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Implementation of Locking
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-deadlock-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 死锁处理 Deadlock Handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 基于图的封锁协议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-multi-granularity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 多粒度 Multi Granularity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 插入、删除、谓词读
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-timestamp-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Timestamp-based Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 Timestamp-based Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-timestamp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 时间戳 Timestamp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 时间戳排序协议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-thomas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Thomas 写规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-validation-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Validation-based Protocols
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recovery-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面向对象程序设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    面向对象程序设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OOP/oop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-Oriented Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    项目
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    汇编与接口
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    汇编与接口
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/ASaI/project1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Research on Virtual Functions and Dynamic Dispatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-lock-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Lock-based Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 Lock-based Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-lock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Lock
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-the-two-phase-locking-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 The Two-Phase Locking Protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-implementation-of-locking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Implementation of Locking
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-deadlock-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 死锁处理 Deadlock Handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 基于图的封锁协议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-multi-granularity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 多粒度 Multi Granularity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 插入、删除、谓词读
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-timestamp-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Timestamp-based Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 Timestamp-based Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-timestamp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 时间戳 Timestamp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 时间戳排序协议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-thomas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Thomas 写规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-validation-based-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Validation-based Protocols
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="concurrency-control">Concurrency Control<a class="headerlink" href="#concurrency-control" title="Permanent link">&para;</a></h1>
+<p>在串行化中，我们指出只有符合某些条件的调度才是满足事务隔离性调度。在数据库实际执行中，在调度产生后再去判断调度是否合适是过晚的。我们需要一种规则，能够让 DBMS 在此规则下产生的所有调度都是合法的。这种规则就是并发控制协议。</p>
+<h2 id="1-lock-based-protocols">1 Lock-based Protocols<a class="headerlink" href="#1-lock-based-protocols" title="Permanent link">&para;</a></h2>
+<p><strong>基于封锁的协议</strong><br />
+每个资源都拥有一套锁，只有持有资源锁的事务才能访问或修改数据。一个资源有多种类型的锁，不同的锁类型对应不同的访问权限。</p>
+<blockquote>
+<p>注意这里的锁是事务层面的锁，在实现中通常是逻辑锁，而非物理层闩锁（latch）常采用的 OS 级别 mutex 。</p>
+</blockquote>
+<h3 id="11-lock">1.1 Lock<a class="headerlink" href="#11-lock" title="Permanent link">&para;</a></h3>
+<p>锁代表了数据的访问权限。</p>
+<ul>
+<li>在事务访问数据前，需要先获得锁</li>
+<li>在事务访问数据时，必须持有锁</li>
+</ul>
+<p><strong>锁模式 Lock Mode</strong><br />
+最基础的，锁有以下类型</p>
+<ul>
+<li>共享锁/读锁 S</li>
+<li>独占锁/写锁 X</li>
+</ul>
+<p><strong>申请 Request</strong><br />
+事务需要根据自己对数据的操作类型申请数据上适当的锁。锁请求会被发送给并发控制器处理。</p>
+<ul>
+<li>在获得锁前，事务不能继续执行。</li>
+<li>申请不一定被授予。</li>
+</ul>
+<p><strong>授予 Grant</strong><br />
+在合适的条件下，并发控制器授予事务所需要的锁。</p>
+<p><strong>相容 Compatible</strong><br />
+若允许多个事务同时持有一个资源上的两种类型的锁，则称这两种类型相容。注意这两种类型可以相同。</p>
+<ul>
+<li>读锁与读锁相容，与写锁不相容。</li>
+<li>写锁与读、写锁均不相容。</li>
+</ul>
+<p><strong>等待&amp;阻塞 Wait&amp;Block</strong><br />
+当不同事务对同一资源的锁请求冲突时，在同一时间只有一个事务能够持有锁，其它事务被阻塞，等待锁的授予。直到持有锁的事务结束，锁被释放。</p>
+<p><strong>死锁 Deadlock</strong><br />
+当两个事务相互请求对方拥有的资源时，就会进入死锁。此时双方都在等待对方的资源，又因为被阻塞而无法释放自己拥有的资源。<br />
+大部分基于锁的协议都无法避免死锁，死锁和并发度间存在 trade-off 。</p>
+<p><strong>封锁协议 Locking Protocol</strong><br />
+封锁协议是约束事务请求锁和释放锁时机的规则。这套规则进而限制了调度的可能性。<br />
+若调度在封锁协议下是可能的，我们就称其 <strong>合法</strong>。<br />
+若所有在封锁协议下的合法调度都可串行化，则称这一封锁协议 <strong>保证</strong> 了可串行化。</p>
+<p><strong>封锁先序 Precedence</strong><br />
+若在封锁协议的合法调度 S 中，事务 A 与事务 B 请求了同一资源的不相容锁，且 A 先于 B 获得锁，则称在该调度中，事务 A 先于事务 B 。<br />
+这一偏序会在证明可串行化中用到。</p>
+<p><strong>饥饿 Starved</strong><br />
+若事务的请求不断被其他事务阻塞，会导致该事务饥饿。解决饥饿的一个办法是引入时间顺序。</p>
+<h3 id="12-the-two-phase-locking-protocol">1.2 The Two-Phase Locking Protocol<a class="headerlink" href="#12-the-two-phase-locking-protocol" title="Permanent link">&para;</a></h3>
+<p>两阶段封锁协议（The Two-Phase Locking Protocol, 2PL）。</p>
+<p><strong>协议内容</strong><br />
+对于一个事务，协议要求其遵守：</p>
+<blockquote>
+<p>当事务释放锁之后，不能再获取锁</p>
+</blockquote>
+<p>因此事务对锁的处理可以分为两个阶段</p>
+<ol>
+<li>增长阶段（Growing Phase）：事务获取锁，而不释放锁</li>
+<li>缩减阶段（Shrinking Phase）：事务释放锁，而不获取锁</li>
+</ol>
+<p><strong>封锁点</strong><br />
+在调度中，事务最后一次获取锁的时刻，即增长阶段的结束。</p>
+<p><strong>协议性质</strong></p>
+<ul>
+<li>2PL 保证冲突可串行化<ul>
+<li>容易证明 2PL 下的调度，冲突等价于按照封锁点排序的串行调度。</li>
+</ul>
+</li>
+<li>2PL 不保证死锁避免</li>
+<li>2PL 不保证可恢复，不保证无级联</li>
+</ul>
+<p>**2PL 变体</p>
+<ul>
+<li>严格两阶段封锁 Strict 2PL：在提交之后才释放写锁<ul>
+<li>是无级联调度，可恢复</li>
+<li>实现很简单，很常用</li>
+<li>对应隔离性级别：读已提交</li>
+</ul>
+</li>
+<li>强两阶段封锁 Rigorous 2PL：在提交之后才释放锁<ul>
+<li>调度可以按照提交顺序串行化</li>
+<li>无级联，可恢复</li>
+<li>基本不用</li>
+</ul>
+</li>
+</ul>
+<p>大部分数据库实现了强两阶段封锁，但是指代为 Simple 2PL 。</p>
+<p><strong>锁转换 Lock Conversion</strong><br />
+引入锁转换可以提高并发度</p>
+<ul>
+<li>锁升级 Upgrade：持有读锁，转换写锁</li>
+<li>锁降级 Downgrade：持有写锁，转换读锁</li>
+</ul>
+<p>2PL 要求锁升级只能发生在增长阶段，锁降级只能发生在缩减阶段。满足要求的调度是冲突可串行化调度。</p>
+<p><strong>其它性质</strong></p>
+<ul>
+<li>2PL 是冲突可串行化的充分条件，但不是必要条件。存在不满足 2PL 的冲突可串行化调度。<ul>
+<li>例如访问数据不相交的事务，可以按任意顺序并发。</li>
+</ul>
+</li>
+</ul>
+<p><strong>Automatic Acquisition of Locks</strong><br />
+简单的自动获取锁的机制</p>
+<ul>
+<li>在 read 前，自动请求读锁</li>
+<li>在 write 前<ul>
+<li>若有 S 锁，升级</li>
+<li>否则请求 X 锁</li>
+</ul>
+</li>
+<li>在提交或回滚后，释放所有锁</li>
+</ul>
+<h3 id="13-implementation-of-locking">1.3 Implementation of Locking<a class="headerlink" href="#13-implementation-of-locking" title="Permanent link">&para;</a></h3>
+<p><strong>锁管理器 Lock Manager</strong><br />
+锁管理器可以实现为一个后台线程，其从各个事务处接收锁请求，并以锁授予信息作为应答。</p>
+<ul>
+<li>锁请求<ul>
+<li>授予</li>
+<li>等待</li>
+</ul>
+</li>
+<li>锁释放<ul>
+<li>确认</li>
+</ul>
+</li>
+</ul>
+<p><strong>锁表 Lock Table</strong><br />
+锁管理器内部通过锁表记录锁的持有和请求情况。</p>
+<p>锁表是一张以 Record ID 为键的链式哈希表，value 是该 Record 对应的请求队列。</p>
+<p>请求队列是一个链表，按时间顺序记录了所有对该资源的请求，包括已经持有锁的事务，但是不包括已经释放锁的事务。请求体包含发出请求的事务ID，和请求的锁类型。</p>
+<p>当事务发起请求时：</p>
+<ul>
+<li>请求的 Record ID 存在于锁表中<ul>
+<li>将该请求加到请求队列队尾。<ul>
+<li>若前面没有其他请求 或 该请求与前一项请求相容<ul>
+<li>授予锁</li>
+</ul>
+</li>
+<li>否则<ul>
+<li>阻塞</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>不存在<ul>
+<li>为该 Record ID 创建请求队列，并插入该请求，然后授予锁。</li>
+</ul>
+</li>
+</ul>
+<p>当事务释放锁时：</p>
+<ul>
+<li>在锁表中删除所有该事务的请求<ul>
+<li>若释放的资源的请求队列为空<ul>
+<li>删除该表项</li>
+</ul>
+</li>
+<li>否则<ul>
+<li>从请求队列头部开始授予所有相容请求锁</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>为了便于删除请求，通常还维护一个从事务到事务请求的表。</p>
+<h3 id="14-deadlock-handling">1.4 死锁处理 Deadlock Handling<a class="headerlink" href="#14-deadlock-handling" title="Permanent link">&para;</a></h3>
+<p>由于封锁协议不一定能避免死锁，因此需要采用死锁处理机制。死锁处理可以分为两类：</p>
+<ul>
+<li><strong>Deadlock Prevention 死锁预防</strong> ：确保系统不会进入死锁<ul>
+<li>对封锁请求进行排序<ul>
+<li>要求在执行操作前获取所有锁<ul>
+<li>难以预知需要哪些数据</li>
+<li>数据可能被封锁但不被使用，造成资源浪费</li>
+</ul>
+</li>
+<li>强制增加锁获取的偏序关系</li>
+</ul>
+</li>
+<li>使用抢占与事务回滚<ul>
+<li>Timeout-based ：等待一段时间后放弃<ul>
+<li>会出现饥饿</li>
+<li>难以确定合适的等待时间</li>
+</ul>
+</li>
+<li>Timestamp-based ：为请求分配时间戳<ul>
+<li>Wait-die 只允许年老等年轻</li>
+<li>Wound-die 只允许年轻等年老</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Deadlock Detection 死锁检测</strong> ：在系统进入死锁后检测并恢复<ul>
+<li>后台线程构造等待图（wait-for graph）。若等待图中有环，说明存在死锁</li>
+<li>决定牺牲者</li>
+<li>回滚<ul>
+<li>完全回滚</li>
+<li>部分回滚</li>
+</ul>
+</li>
+<li>饿死<ul>
+<li>在代价因素中包含回滚次数</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="15">1.5 基于图的封锁协议<a class="headerlink" href="#15" title="Permanent link">&para;</a></h3>
+<p>想要构造冲突可串行化的非两阶段封锁协议，需要获取有关事务操作的额外信息。其中最简单的模型要求事先知道资源的访问顺序。</p>
+<p>为了获取这样的先验知识，可以在数据项集合上强制实施一种偏序，要求事务对数据访问的顺序满足这一偏序。这一偏序使得数据项可以被视为有向无环图，称为<strong>数据库图</strong> 。</p>
+<p><strong>树型协议 Tree Protocol</strong><br />
+树型协议是一种较为简单的基于图的封锁协议。</p>
+<ul>
+<li>数据库图是有根树</li>
+<li>
+<p>只使用 X 锁</p>
+</li>
+<li>
+<p>事务的首次封锁可以在任意数据项上进行</p>
+</li>
+<li>此后，事务对数据加锁的前提是持有其父项的锁</li>
+<li>解锁可以随时进行</li>
+<li>解锁后不能即刻再次获取同一数据项的锁</li>
+</ul>
+<p>树型协议</p>
+<ul>
+<li>保证了冲突可串行化</li>
+<li>保证了死锁避免，无需回滚</li>
+<li>并发度比 2PL 高，释放锁更早</li>
+<li>不保证可恢复性和无级联<ul>
+<li>可以通过提交依赖来实现可恢复性</li>
+</ul>
+</li>
+<li>可能给不需要访问的数据项加锁，这会引起等待时间增加，并导致并发度降低</li>
+</ul>
+<p>树型协议和 2PL 产生的调度有交，但不相互包含。</p>
+<h3 id="16-multi-granularity">1.6 多粒度 Multi Granularity<a class="headerlink" href="#16-multi-granularity" title="Permanent link">&para;</a></h3>
+<p>多粒度锁在不同粒度层级设置锁，例如<br />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>database -&gt; area -&gt; file -&gt; record
+</code></pre></div></p>
+<p>通过在粗粒度加锁，可以隐式的为细粒度加锁，从而减少需要获取的锁的数量，也减小了锁表的大小。</p>
+<p><strong>细粒度依赖粗粒度</strong><br />
+加锁时，从粗粒度开始向下扫描。若粗粒度被加了冲突锁，则不可获取细粒度锁。</p>
+<ul>
+<li>粗粒度显式 S 锁，代表细粒度隐式 S 锁</li>
+<li>粗粒度显式 X 锁，代表细粒度隐式 X 锁</li>
+</ul>
+<p><strong>粗粒度依赖细粒度</strong><br />
+为粗粒度加锁时，需要知道其下层的封锁情况。向下扫描太耗时，因此引入意向锁（Intension Lock）。</p>
+<ul>
+<li>IS：粗粒度 IS 指示希望细粒度 S</li>
+<li>IX：粗粒度 IX 指示希望细粒度 X 或 S</li>
+<li>SIX：粗粒度 SIX 指示粗粒度 S + 希望细粒度 X</li>
+</ul>
+<p>在一个节点被显式加锁前，其祖先应当全部被加意向锁。<br />
+<img alt="Pasted image 20260614203439" src="../attachments/Pasted%20image%2020260614203439.png" /></p>
+<p>完整的多粒度封锁规则如下：</p>
+<ul>
+<li>锁必须服从相容性矩阵</li>
+<li>事务首先封锁根节点</li>
+<li>仅当事务拥有父节点的 IX 或 IS 锁时，可以加 S 或 IS 锁</li>
+<li>仅当事务拥有父节点的 IX 或 SIX 锁时，可以加 X 或 IX 锁</li>
+<li>事务在加显式锁后停止向下，并隐式拥有细粒度的同类型锁</li>
+<li>仅当事务未曾释放锁时，可以获取锁</li>
+<li>仅当事务不持有子节点锁时，可以释放当前节点锁</li>
+</ul>
+<p>整体来看，锁自顶向下获取，自底向上释放。</p>
+<p>在多粒度封锁中：</p>
+<ul>
+<li>死锁可能发生</li>
+<li>增强了并发度</li>
+<li>锁升级：用更少的粗粒度锁替代更多的细粒度锁</li>
+</ul>
+<h3 id="17">1.7 插入、删除、谓词读<a class="headerlink" href="#17" title="Permanent link">&para;</a></h3>
+<p>前面讨论的都是读写操作，本节讨论插入、删除、条件查询。</p>
+<p><strong>插入与删除</strong></p>
+<ul>
+<li><code>delete(Q)</code><ul>
+<li>与读操作冲突：先删后读导致逻辑错误</li>
+<li>与写操作冲突：先删后写导致逻辑错误</li>
+<li>与删除操作冲突：重复删除导致逻辑错误</li>
+<li>与插入操作冲突：先删后插导致逻辑错误</li>
+</ul>
+</li>
+<li><code>insert(Q)</code><ul>
+<li>与读操作冲突：先读后插导致逻辑错误</li>
+<li>与写操作冲突：先写后插导致逻辑错误</li>
+<li>与删除操作冲突</li>
+<li>与插入操作冲突</li>
+</ul>
+</li>
+</ul>
+<p>因此，可以设计插入和删除的封锁协议如下：</p>
+<ul>
+<li>插入：在插入后，赋予事务写锁</li>
+<li>删除：在删除前，事务请求写锁</li>
+</ul>
+<p><strong>谓词读</strong><br />
+封锁处理的是记录的读写，而不关心谓词，这导致若两次条件查询间出现插入或删除，会导致读到的数据不同，这被称为幻象现象（phantom phenomenon）。<br />
+本质是谓词读和插入/删除间的冲突。一般的封锁协议不能对不存在的记录加锁，因此无法控制插入/删除和谓词读间的顺序。</p>
+<ul>
+<li>索引封锁：转化为索引叶节点上的冲突<ul>
+<li>每个关系至少有一个索引</li>
+<li>事务必须先通过索引找到元组后，才可访问元组</li>
+<li>执行查找的事务必须获得所有需要访问的叶节点上的读锁</li>
+<li>执行更新的事务必须获得所有需要影响的叶节点上的写锁</li>
+<li>元组上的锁协议照旧</li>
+<li>遵循两阶段锁协议</li>
+</ul>
+</li>
+<li>谓词封锁<ul>
+<li>谓词读会在谓词上加锁</li>
+<li>在插入/删除前，查看是否与谓词冲突</li>
+<li>实现很昂贵，通常不采用</li>
+</ul>
+</li>
+</ul>
+<h2 id="2-timestamp-based-protocols">2 Timestamp-based Protocols<a class="headerlink" href="#2-timestamp-based-protocols" title="Permanent link">&para;</a></h2>
+<p>在基于封锁的协议中，每一对冲突事务间的顺序是由其申请的第一对不相容锁的顺序决定的，这一顺序是在运行时由线程竞争得到的。<br />
+另一种决定串行化次序的方式是事先选定一种次序，这种次序也被称为时间戳。其中最简单的方法是时间戳排序（timestamp-ordering）。</p>
+<h3 id="21-timestamp">2.1 时间戳 Timestamp<a class="headerlink" href="#21-timestamp" title="Permanent link">&para;</a></h3>
+<p>对于每个事务，在其开始时赋予一个唯一的时间戳，这有以下两种简单的实现方法</p>
+<ul>
+<li>系统时钟</li>
+<li>逻辑计数器</li>
+</ul>
+<p>采用以下记号：</p>
+<ul>
+<li><span class="arithmatex">\(TS(T_{i})\)</span> 表示事务 <span class="arithmatex">\(T_{i}\)</span> 的时间戳</li>
+<li><span class="arithmatex">\(W(Q)\)</span> : 记录 <span class="arithmatex">\(Q\)</span> 最后一次写的时间戳</li>
+<li><span class="arithmatex">\(R(Q)\)</span> : 记录 <span class="arithmatex">\(Q\)</span> 最后一次读的时间戳</li>
+</ul>
+<h3 id="22">2.2 时间戳排序协议<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>时间戳排序协议 (Timestamp-ordering Protocol) 要求任意冲突的操作按照时间戳顺序执行。若指令过时，则回滚事务。</p>
+<p>假设事务 <span class="arithmatex">\(T\)</span> 对记录 <span class="arithmatex">\(Q\)</span> 发出一条指令</p>
+<ul>
+<li>读指令<ul>
+<li><span class="arithmatex">\(TS(T)&lt;W(Q)\)</span> : 需要读的值已经被覆盖，说明读指令过时，拒绝读取</li>
+<li><span class="arithmatex">\(TS(T) &lt; R(Q)\)</span> : 正常读，并更新时间戳 <span class="arithmatex">\(R(Q)\)</span></li>
+</ul>
+</li>
+<li>写指令<ul>
+<li><span class="arithmatex">\(TS(T)&lt;W(Q)\)</span> : 写指令过时，拒绝</li>
+<li><span class="arithmatex">\(TS(T)&lt;R(Q)\)</span> : 写指令过时，拒绝</li>
+</ul>
+</li>
+</ul>
+<p>对于读写导致的回滚，系统会重启事务并赋予新的时间戳。</p>
+<ul>
+<li>可串行：时间戳排序协议保证冲突可串行化</li>
+<li>无死锁：协议保证没有死锁</li>
+<li>饥饿：可能出现长事务饿死</li>
+<li>不可恢复：协议可能产生不可恢复的调度<ul>
+<li>可以限制写操作都放在事务末尾来保证可恢复性</li>
+<li>可以跟踪未提交写来保证可恢复性</li>
+</ul>
+</li>
+<li>幻象问题：协议容易出现幻象问题</li>
+</ul>
+<p><strong>插入、删除</strong></p>
+<ul>
+<li>插入、删除<ul>
+<li><span class="arithmatex">\(TS(T)&lt;R(Q)\)</span> : 过时，拒绝</li>
+<li><span class="arithmatex">\(TS(T)&lt;W(Q)\)</span> : 过时，拒绝</li>
+</ul>
+</li>
+<li>插入操作将记录的 <span class="arithmatex">\(W(Q)\)</span> 和 <span class="arithmatex">\(R(Q)\)</span> 都设置为事务时间戳</li>
+</ul>
+<h3 id="23-thomas">2.3 Thomas 写规则<a class="headerlink" href="#23-thomas" title="Permanent link">&para;</a></h3>
+<p>若事务 <span class="arithmatex">\(T\)</span> 发出对 <span class="arithmatex">\(Q\)</span> 的写指令，且 <span class="arithmatex">\(TS(T)&lt;W(Q)\)</span> ，则指令是过时写，且写的内容已经被覆盖，因此可以直接丢弃写指令，而不进行回滚。</p>
+<p>Thomas 写规则能够增加并发度。</p>
+<h2 id="3-validation-based-protocols">3 Validation-based Protocols<a class="headerlink" href="#3-validation-based-protocols" title="Permanent link">&para;</a></h2>
+<p>基于有效性检查的协议又称<strong>乐观的并发控制(Optimistic Concurrency-Control)</strong> 。适用于大部分事务都是只读，冲突概率低的情况，能充分并发。</p>
+<p>事务将需要的数据以快照形式存储到本地，然后在快照上进行读和修改，并在写回数据库前检查冲突性，发生冲突则回滚。</p>
+<p>事务可以分为三个阶段</p>
+<ol>
+<li>读阶段：事务读取快照，并在快照中执行指令</li>
+<li>有效性检查阶段：事务检查写回是否可能导致冲突</li>
+<li>写阶段：将临时变量写入数据库</li>
+</ol>
+<p><strong>有效性检查</strong><br />
+我们规定三个时间戳</p>
+<ul>
+<li><code>Start(T)</code> : 事务开始</li>
+<li><code>Validation(T)</code> : 完成读，开始有效性检查</li>
+<li><code>Finish(T)</code> : 完成写</li>
+</ul>
+<p>并规定 <span class="arithmatex">\(TS(T)=Validation(T)\)</span> ，即事务的时间戳等于其开始有效性检查的时间戳。</p>
+<p>事务 <span class="arithmatex">\(T_{i}\)</span> 可以有效写回的条件是对于任意早于 <span class="arithmatex">\(T_{i}\)</span> 的事务 <span class="arithmatex">\(T_{j}\)</span> 均满足以下条件之一</p>
+<ul>
+<li><span class="arithmatex">\(Finish(T_{j})&lt;Start(T_{i})\)</span> <ul>
+<li><span class="arithmatex">\(T_{j}\)</span> 完全在 <span class="arithmatex">\(T_{i}\)</span> 开始前结束了</li>
+</ul>
+</li>
+<li><span class="arithmatex">\(Start(T_{i})&lt;Finish(T_{j})&lt;Validation(T_{i})\)</span> ，且 <span class="arithmatex">\(T_{j}\)</span> 写的数据与 <span class="arithmatex">\(T_{i}\)</span> 读的数据无交<ul>
+<li><span class="arithmatex">\(T_{j}\)</span> 的写在 <span class="arithmatex">\(T_{i}\)</span> 的读后开始，需要保证 <span class="arithmatex">\(T_{j}\)</span> 的写不影响 <span class="arithmatex">\(T_{i}\)</span> 的读</li>
+</ul>
+</li>
+<li><span class="arithmatex">\(Validation(T_{i})&lt;Finish(T_{j})\)</span> ，且 <span class="arithmatex">\(T_{j}\)</span> 写的数据与 <span class="arithmatex">\(T_{i}\)</span> 读、写的数据无交<ul>
+<li>同理</li>
+</ul>
+</li>
+<li>无级联：协议自动预防级联回滚</li>
+<li>饥饿：长事务可能饿死</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yourname" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../javascripts/home.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2151 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A personal cabin for notes, essays and experiments">
+      
+      
+      
+        <link rel="canonical" href="https://notes.ishar.icu/notes/database-concepts/data-storage-structures/">
+      
+      
+        <link rel="prev" href="../physical-storage-systems/">
+      
+      
+        <link rel="next" href="../indexing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../material/library">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Data Storage Structures - Ishar's Cabin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-storage-structures" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-header__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ishar's Cabin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data Storage Structures
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-gray" data-md-color-accent="light-blue"  aria-label="light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../general/mao-gai/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  通识课
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机图形学
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../database-concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  数据库系统概念
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../OOP/oop/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  面向对象程序设计
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projects/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  项目
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Ishar&#39;s Cabin" class="md-nav__button md-logo" aria-label="Ishar's Cabin" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Ishar's Cabin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通识课
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    通识课
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/mao-gai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    毛概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general/ma-yuan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    马原
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机图形学
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机图形学
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../computer-graphics/Fundamentals-of-Computer-Graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentals of Computer Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据库系统概念
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    数据库系统概念
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../database-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    章节总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-dbms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to DBMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    关系模型 Relation Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../introduction-to-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intermediate-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intermediate SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../entity-relationship-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entity-relationship Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../relational-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational Database Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../physical-storage-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Storage Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 File Organization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 File Organization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-fixed-length-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Fixed-length Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-variable-length-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Variable-length Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-organization-of-records-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Organization of Records in Files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 Organization of Records in Files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-heap-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Heap File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-sequential-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Sequential File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-multitable-clustering-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Multitable Clustering File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-table-partitioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Table Partitioning
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-dictionary-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Data Dictionary Storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-storage-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Storage Access
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 Storage Access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-buffer-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Buffer Manager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-replacement-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Replacement Policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query Processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 Transactions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concurrency-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recovery-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovery System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面向对象程序设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    面向对象程序设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OOP/oop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-Oriented Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    项目
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    汇编与接口
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    汇编与接口
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projects/ASaI/project1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Research on Virtual Functions and Dynamic Dispatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 File Organization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 File Organization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-fixed-length-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Fixed-length Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-variable-length-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Variable-length Records
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-organization-of-records-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Organization of Records in Files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 Organization of Records in Files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-heap-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Heap File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-sequential-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Sequential File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-multitable-clustering-file-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Multitable Clustering File Organization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-table-partitioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Table Partitioning
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-dictionary-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Data Dictionary Storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-storage-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Storage Access
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 Storage Access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-buffer-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Buffer Manager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-replacement-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Replacement Policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="data-storage-structures">Data Storage Structures<a class="headerlink" href="#data-storage-structures" title="Permanent link">&para;</a></h1>
+<p>从高到低，数据被组织以下层次：</p>
+<ul>
+<li><strong>数据库(database)</strong><ul>
+<li>数据库是文件的集合</li>
+</ul>
+</li>
+<li><strong>文件(file)</strong><ul>
+<li>文件是块的集合</li>
+</ul>
+</li>
+<li><strong>块(block)</strong> <ul>
+<li>块是定长的数据单元</li>
+<li>驻留在主存中的块称为 <strong>页(page)</strong></li>
+<li>大多数数据库使用 4KB 到 8KB 的块规模，也可以自己指定</li>
+<li>一个块有多条记录</li>
+</ul>
+</li>
+<li><strong>记录(record)</strong><ul>
+<li>记录是字段的序列</li>
+</ul>
+</li>
+</ul>
+<h2 id="1-file-organization">1 File Organization<a class="headerlink" href="#1-file-organization" title="Permanent link">&para;</a></h2>
+<p>本节讨论如何在一个块中组织记录。我们作出如下假定：</p>
+<ul>
+<li>假定没有比块更大的记录。</li>
+<li>假定每条记录被完整的包含在一个块中。</li>
+</ul>
+<h3 id="11-fixed-length-records">1.1 Fixed-length Records<a class="headerlink" href="#11-fixed-length-records" title="Permanent link">&para;</a></h3>
+<p>当记录的大小是定值时，一个朴素的想法是用列表存储记录，这面临两个问题：</p>
+<ol>
+<li>除非块大小恰好为记录大小的倍数，否则记录可能跨越块</li>
+<li>删除记录</li>
+</ol>
+<p><strong>拒绝跨块记录</strong><br />
+第一个问题的解决办法是在块的空闲区域不足以容纳一条记录时，将记录放到下一个块中，空置剩余区域。</p>
+<p><strong>删除记录</strong><br />
+我们可以用链表记录所有被删除的槽。具体的，在文件头(file header)存储第一条被删除的记录，用第一条被删除的记录存储第二条被删除记录的位置，以此类推形成链表，称为自由链表(free list)。当进行插入时，首先检查自由链表，若没有被删除记录，则插入文件末尾。<br />
+<img alt="Pasted image 20260623102206" src="../attachments/Pasted%20image%2020260623102206.png" /></p>
+<h3 id="12-variable-length-records">1.2 Variable-length Records<a class="headerlink" href="#12-variable-length-records" title="Permanent link">&para;</a></h3>
+<p>变长记录存储需要解决两个问题：</p>
+<ol>
+<li>如何提取一条记录</li>
+<li>如何提取记录中的一个字段</li>
+</ol>
+<p>首先解决第二个问题，一条记录如何存储。<br />
+我们使用 <code>(offset, length)</code> 的位置信息替换真实数据，这一位置信息将指向变长字段的真实存储位置，且位置信息本身是固定大小的，通常为4Bytes。真实的变长字段数据通常被存储在记录尾部。<br />
+此外，通常采用 <strong>空位图(null bitmap)</strong> 记录哪些字段为空值，空位图可以被放在定长部分尾部。<br />
+<img alt="Pasted image 20260505161909" src="../attachments/Pasted%20image%2020260505161909.png" /></p>
+<p>接下来解决第一个问题，一个页中如何存储多条记录。<br />
+我们使用 <strong>分槽的页结构(slotted-page structure)</strong> 。<br />
+一个 page 可以依次分为头部、自由空间、记录数组三个部分。头部存储元信息，记录从页尾向前插入，形成尾部的记录表，中间未被填充的部分则是自由空间。<br />
+<img alt="Pasted image 20260505162501" src="../attachments/Pasted%20image%2020260505162501.png" /></p>
+<p>页头部（Page Header）存储以下元信息：</p>
+<ol>
+<li>记录的数量。<em>通常 4B</em> 。</li>
+<li>自由空间尾部地址，用于下一次插入。<em>通常 4B</em> 。</li>
+<li>
+<p>记录索引表，每一项以 <code>(offset, length)</code> 的形式存储一条记录的位置。有时也会存储该记录是否被删除的标记位。<em>通常一条索引 4B</em> 。</p>
+</li>
+<li>
+<p>插入：插入记录时，在头部查看自由空间尾部地址，然后在自由空间尾部插入记录数据。根据头部的记录数量信息可以计算出自由空间起始地址，在该处插入记录索引。</p>
+</li>
+<li>删除：删除记录时，可以懒删除，先将对应的记录索引的删除标记位置为 True ，后续清洗记录数据，并维护元信息。</li>
+<li>反碎片化：上层的数据指针是指向页头部中的记录索引的。这种间接索引允许无知觉的记录移动，从而清理块中的碎片空间。</li>
+</ol>
+<h2 id="2-organization-of-records-in-files">2 Organization of Records in Files<a class="headerlink" href="#2-organization-of-records-in-files" title="Permanent link">&para;</a></h2>
+<p>上一节介绍了在一个块中组织记录。而一张表中的记录可能需要多个块。本节介绍如何用多个块组织一个关系中的记录。</p>
+<p>可能的方式包括：</p>
+<ul>
+<li><strong>Heap File Organization 堆文件组织</strong>：记录可以放在任意空闲的地方。</li>
+<li><strong>Sequential File Organization 顺序文件组织</strong>：根据一定顺序存放记录。</li>
+<li><strong>Multitable Clustering File Organizaiton 多表聚簇文件组织</strong></li>
+<li><strong>B+Tree File Organization B+树文件组织</strong></li>
+<li><strong>Hashing File Organization 散列文件组织</strong></li>
+</ul>
+<h3 id="21-heap-file-organization">2.1 Heap File Organization<a class="headerlink" href="#21-heap-file-organization" title="Permanent link">&para;</a></h3>
+<p>堆文件组织中，记录可以被存放到任意空闲位置</p>
+<ul>
+<li>每个表对应多个块，插入时寻找任意一个有空闲位置的块进行插入。</li>
+<li>若所有块都无空闲，则分配新的块。</li>
+</ul>
+<p><strong>自由空间图 Free-space Map</strong><br />
+为了快速寻找有空闲位置的块，通常维护自由空间图指示不同块的空闲程度。自由空间图通常是一个数组，每一项代表块的空闲比例：可用空间/总空间。<br />
+为了加速查找，可以维护二级自由空间图，二级图中的每一项对应一级图中的若干项。以此类推可以构造更深的树状图。<br />
+自由空间图会被周期性地写入磁盘，因此磁盘上的图可能是过期的。过期的值通常并不会影响表的使用，但会导致空间利用率低。关系被定期扫描以修正自由空间图。</p>
+<h3 id="22-sequential-file-organization">2.2 Sequential File Organization<a class="headerlink" href="#22-sequential-file-organization" title="Permanent link">&para;</a></h3>
+<p>顺序文件组织中，所有的记录按照某一搜索码顺序存储</p>
+<ul>
+<li>能够高效完成按某个搜索码顺序处理记录的需求</li>
+<li>修改操作困难</li>
+<li>这一搜索码无需是超码</li>
+</ul>
+<p>记录可以以链表形式组织，每个记录存储指向下一条记录的指针。此外，也应尽可能按搜索码在物理上顺序地存储记录，以最大化顺序访问。</p>
+<p><strong>插入和删除的维护</strong></p>
+<ul>
+<li>删除<ul>
+<li>可以通过指针进行管理。</li>
+</ul>
+</li>
+<li>对于插入，我们应用两条规则：<ol>
+<li>定位搜索码在待插入记录前一位的记录</li>
+<li>在该记录所在块查找自由槽，若有，则插入。若没有，则插入另外的块，称为溢出块(overflow block）。</li>
+</ol>
+</li>
+<li>当物理顺序结构被严重破坏时，需要重组(reorganization)。</li>
+</ul>
+<h3 id="23-multitable-clustering-file-organization">2.3 Multitable Clustering File Organization<a class="headerlink" href="#23-multitable-clustering-file-organization" title="Permanent link">&para;</a></h3>
+<p>堆组织和顺序组织中，一个块或文件存储的记录都属于一个关系，但是有时在一个文件中存储来自多个关系的记录是有利的，例如需要连接的时候。</p>
+<p>多表聚簇文件组织是一种允许在一个块中存储来自不同关系的记录的文件组织方式。<strong>聚簇码</strong> 定义了聚簇的依据。在聚簇码上相同的记录会在物理上被尽可能顺序存储。</p>
+<p>多表聚簇文件组织可以加速聚簇码上的连接查询，但是对于某些查询则表现不佳。具体是否使用取决于数据最常用的操作形式。</p>
+<h3 id="24-table-partitioning">2.4 Table Partitioning<a class="headerlink" href="#24-table-partitioning" title="Permanent link">&para;</a></h3>
+<p>有的数据库允许自发地表划分。这种表划分根据某个字段进行，例如小于、大于、等于某个值。这种划分有利于针对该字段的查询，以及减小某些维护的开销。例如自由空间管理。</p>
+<p>此外，表划分允许不同的子表存储在不同介质上，常用的子表可以存储在 SSD 上，而不常用的则存储在磁盘上。</p>
+<h2 id="3-data-dictionary-storage">3 Data Dictionary Storage<a class="headerlink" href="#3-data-dictionary-storage" title="Permanent link">&para;</a></h2>
+<p><strong>数据字典（Data Dictionary）/ 系统目录（System Catalog）</strong> <br />
+存储了整个数据库的元数据，包括：</p>
+<ul>
+<li>关系的信息<ul>
+<li>关系的名称</li>
+<li>关系中属性的名称</li>
+<li>属性的域和长度</li>
+<li>视图的名称和定义</li>
+<li>完整性约束</li>
+</ul>
+</li>
+<li>用户的信息<ul>
+<li>用户的名称、密码、授权</li>
+</ul>
+</li>
+<li>索引的信息<ul>
+<li>名称、定义、类型</li>
+</ul>
+</li>
+<li>文件组织<ul>
+<li>文件组织形式</li>
+<li>关系的存储位置</li>
+</ul>
+</li>
+<li>其它<ul>
+<li>数据字典通常以关系的形式存储在数据库中</li>
+<li>数据字典通常不被规范化</li>
+<li>数据字典通常以特殊的数据结构存储，便于读取</li>
+<li>数据字典通常被存储在固定的位置</li>
+<li>数据字典通常保留在内存中</li>
+</ul>
+</li>
+</ul>
+<h2 id="4-storage-access">4 Storage Access<a class="headerlink" href="#4-storage-access" title="Permanent link">&para;</a></h2>
+<p>磁盘 I/O 开销是最主要考虑的开销，我们常以磁盘上块的 I/O 次数作为时间开销的度量标准。在主存中设立磁盘缓冲区能够减少对磁盘的访问需求。</p>
+<p><strong>缓冲区 (Buffer)</strong><br />
+缓冲区是主存逻辑上划分的用于存储磁盘上的块的区域。缓冲区将磁盘上的存储映射到内存，抽象出无穷的内存空间。</p>
+<p><strong>缓冲区管理 (Buffer Manager)</strong><br />
+缓冲区管理器负责缓冲区空间分配，调度块在磁盘和缓冲区间的移动。</p>
+<h3 id="41-buffer-manager">4.1 Buffer Manager<a class="headerlink" href="#41-buffer-manager" title="Permanent link">&para;</a></h3>
+<p>当程序需要读取磁盘上的块时，向 Buffer Manager 发出申请。</p>
+<ul>
+<li>若块已经被读入内存，则返回其内存地址。</li>
+<li>若块不在内存中，Buffer Manager 分配一定内存空间，并将块读入内存，然后返回内存地址。</li>
+</ul>
+<p>Buffer Manager 的内部动作对于上层应用是透明的（无感知的）。通过这种封装，Buffer Manager 向上抽象出无穷的内存空间。</p>
+<p><strong>缓冲区替换策略(Replacement Policy)</strong><br />
+当缓冲区空间不足时，需要驱逐(evict)已有的块腾出空间。如何选择驱逐的块的策略被称为缓冲区替换策略。典型的有 LRU、LRU-K。</p>
+<p><strong>钉住(Pinned)</strong><br />
+当内存中的块正在被上层应用使用时，不应当被驱逐，这种状态称为钉住。</p>
+<ul>
+<li>在进程使用内存中的块前，pin 该块</li>
+<li>当进程结束使用后，unpin 该块</li>
+</ul>
+<p>在并发中，应当维护 pin count 记录 pin 该块的进程数量。</p>
+<p><strong>闩锁(Latch)</strong><br />
+闩锁用于保证数据的并发安全。</p>
+<ul>
+<li><strong>共享锁/读锁(Shared Latch)</strong><ul>
+<li>读锁允许读</li>
+<li>允许多个进程同时获取读锁</li>
+<li>读锁被持有时，不允许获取写锁，允许获取读锁</li>
+</ul>
+</li>
+<li><strong>独占锁/排他锁/写锁(Exclusive Latch)</strong><ul>
+<li>写锁允许读、写</li>
+<li>只允许一个进程持有写锁</li>
+<li>写锁被持有时，不允许获取读锁、写锁</li>
+</ul>
+</li>
+</ul>
+<p>当进程希望访问一个块时，按如下顺序执行：</p>
+<ol>
+<li>Pin</li>
+<li>获取对应锁</li>
+<li>执行操作</li>
+<li>释放对应锁</li>
+<li>Unpin</li>
+</ol>
+<p><strong>块写出(Write-back)</strong><br />
+同一份数据可能同时拥有缓冲区和磁盘上的两份拷贝，系统需要保证这两份拷贝的一致性。块写出指系统将驻留于缓冲区上的数据块输出到磁盘上，更新磁盘上的版本。</p>
+<ul>
+<li>大多数数据库会有守护进程监视内存中块的更新情况，并将多次更新后的块写回</li>
+<li>并发安全要求在写回时获取读锁</li>
+</ul>
+<p><strong>强制写出(Forced Output)</strong><br />
+为了容灾，有时需要强制块输出到磁盘上，这被称为强制写出。</p>
+<h3 id="42-replacement-policy">4.2 Replacement Policy<a class="headerlink" href="#42-replacement-policy" title="Permanent link">&para;</a></h3>
+<p>有以下替换策略：</p>
+<ul>
+<li>LRU</li>
+<li>LRU-K</li>
+<li>Toss-immediate strategy</li>
+<li>Most recently used strategy, MRU</li>
+</ul>
+<p><em>请读者自行了解</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yourname" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../javascripts/home.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
